@@ -46,6 +46,22 @@ const DEFAULT_PACKS = [
 ];
 const BASIS = {api:["api","API"], sub:["sub","Sub"], est:["est","3rd-party"]};
 
+/* Deliverable presets — picking one fills length, quantity and typical labour. */
+const PRESETS = [
+  {label:"Instagram Reel (30 s)",        secs:30,  qty:1, labour:6000},
+  {label:"Instagram Reel set (4 × 30 s)",secs:30,  qty:4, labour:18000},
+  {label:"YouTube Shorts (60 s)",        secs:60,  qty:1, labour:9000},
+  {label:"YouTube pre-roll ad (15 s)",   secs:15,  qty:1, labour:6000},
+  {label:"YouTube ad (30 s)",            secs:30,  qty:1, labour:9000},
+  {label:"Product commercial (30 s)",    secs:30,  qty:1, labour:14000},
+  {label:"Product demo (60 s)",          secs:60,  qty:1, labour:18000},
+  {label:"Brand film (60 s)",            secs:60,  qty:1, labour:22000},
+  {label:"Cinematic brand film (90 s)",  secs:90,  qty:1, labour:35000},
+  {label:"Explainer video (2 min)",      secs:120, qty:1, labour:30000},
+  {label:"Testimonial / UGC (45 s)",     secs:45,  qty:1, labour:10000},
+  {label:"Social cutdowns (3 × 15 s)",   secs:15,  qty:3, labour:6000},
+];
+
 /* ── storage ──────────────────────────────────────────────── */
 const store = {
   get(k, fb){
@@ -259,14 +275,27 @@ function renderQuoteEditor(){
     const box = el("div",{class:"q-item"});
     box.innerHTML =
       '<div class="q-fields">'+
-        '<div class="wide"><label>Deliverable</label><input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel"></div>'+
-        '<div class="wide"><label>Model</label><select data-f="modelId"></select></div>'+
-        '<div class="narrow"><label>Sec</label><input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1"></div>'+
-        '<div class="narrow"><label>Qty</label><input type="number" data-f="qty" value="'+it.qty+'" min="1" step="1"></div>'+
-        '<div><label>Labour ₹</label><input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500"></div>'+
-        '<div><label>AI cost</label><input type="number" value="'+Math.round(itemAI(it))+'" disabled></div>'+
+        '<div class="wide">'+(i===0?'<label>Deliverable</label>':'')+
+          '<div class="preset-wrap">'+
+            '<input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel">'+
+            '<select class="preset-pick" title="Fill from a preset deliverable" aria-label="Choose a preset deliverable">'+
+              '<option value="">▾</option>'+
+              PRESETS.map((p,pi)=>'<option value="'+pi+'">'+esc(p.label)+'</option>').join("")+
+            '</select>'+
+          '</div></div>'+
+        '<div class="wide">'+(i===0?'<label>Model</label>':'')+'<select data-f="modelId"></select></div>'+
+        '<div class="narrow">'+(i===0?'<label>Sec</label>':'')+'<input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1" aria-label="Seconds"></div>'+
+        '<div class="narrow">'+(i===0?'<label>Qty</label>':'')+'<input type="number" data-f="qty" value="'+it.qty+'" min="1" step="1" aria-label="Quantity"></div>'+
+        '<div>'+(i===0?'<label>Labour ₹</label>':'')+'<input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500" aria-label="Labour"></div>'+
+        '<div>'+(i===0?'<label>AI cost</label>':'')+'<input type="number" value="'+Math.round(itemAI(it))+'" disabled aria-label="AI cost"></div>'+
         '<button class="del-btn" title="Remove item" aria-label="Remove item">✕</button>'+
       '</div>';
+    box.querySelector(".preset-pick").addEventListener("change", e=>{
+      const p = PRESETS[+e.target.value];
+      if(!p) return;
+      Object.assign(it, {label:p.label, secs:p.secs, qty:p.qty, labour:p.labour});
+      saveAll(); renderQuoteEditor(); renderQuoteDoc();
+    });
     fillModelSelect(box.querySelector('select[data-f="modelId"]'), it.modelId);
     box.querySelectorAll("[data-f]").forEach(inp=>{
       inp.addEventListener("input", ()=>{

@@ -37,8 +37,8 @@
 
   <!-- ══════════ CALCULATOR ══════════ -->
   <section class="tabpane on" id="tab-calculator">
-    <div class="grid">
-      <div class="col-inputs">
+    <div class="grid calc-grid">
+      <div class="col-side">
         <div class="panel reveal">
           <h2>Inputs</h2>
           <label for="cModel">Generation model</label>
@@ -76,17 +76,17 @@
           </div>
 
         </div>
-      </div>
 
-      <div class="col-results">
         <div class="stats reveal">
           <div class="stat"><div class="k">Single pass</div><div class="v num" id="rOne">—</div><div class="s" id="rOneS"></div></div>
           <div class="stat hero"><div class="k">With retries</div><div class="v num" id="rRetry">—</div><div class="s" id="rRetryS"></div></div>
           <div class="stat"><div class="k">Per finished second</div><div class="v num" id="rPerSec">—</div><div class="s">per approved second</div></div>
         </div>
         <div class="warn-box" id="rDead" hidden><strong>Heads-up:</strong> this model's API shuts down 24 September 2026 (OpenAI Sora discontinuation). Don't build new pipelines on it.</div>
+      </div>
 
-        <div class="panel reveal" style="margin-top:18px">
+      <div class="col-table">
+        <div class="panel reveal">
           <div class="panel-head">
             <h2>Every model at these settings</h2>
             <div>

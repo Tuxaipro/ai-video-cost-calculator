@@ -73,7 +73,10 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
 
 /* ── tabs panes ── */
 .tabpane{display:none}
-.tabpane.on{display:block; animation:fadeUp .35s ease both}
+/* opacity only — a transform here would make the pane a containing block
+   and break position:sticky for the columns inside it */
+.tabpane.on{display:block; animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0} to{opacity:1}}
 @keyframes fadeUp{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion: reduce){ .tabpane.on,.reveal{animation:none !important} }
 .reveal{animation:fadeUp .45s ease both}
@@ -83,6 +86,17 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
 .grid{display:grid; grid-template-columns:370px minmax(0,1fr); gap:20px; align-items:start}
 .grid > *{min-width:0}
 @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+
+/* calculator: model table left, inputs + results right */
+.calc-grid{grid-template-columns:minmax(0,1fr) 370px}
+.calc-grid .col-side{order:2; position:sticky; top:96px; display:grid; gap:16px}
+.calc-grid .col-table{order:1}
+.calc-grid .stats{grid-template-columns:1fr}
+@media (max-width:900px){
+  .calc-grid{grid-template-columns:1fr}
+  .calc-grid .col-side{order:1; position:static}
+  .calc-grid .col-table{order:2}
+}
 
 .panel{
   background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
@@ -196,19 +210,33 @@ tr.m-add td{background:var(--green-soft)}
 .qd-fields{display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end}
 .qd-fields label{margin-top:0}
 @media (max-width:520px){ .qd-fields{grid-template-columns:1fr} }
-#qItems{display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:4px}
+#qItems{display:grid; grid-template-columns:1fr; gap:4px; margin-bottom:4px}
 .q-item{
-  border:1px solid var(--line-soft); border-radius:9px; padding:12px 14px;
-  background:var(--bg);
+  border:1px solid transparent; border-radius:7px; padding:3px 6px;
+  background:transparent;
 }
-.q-fields{display:flex; flex-wrap:wrap; gap:8px; align-items:end}
+.q-item:hover{background:var(--bg); border-color:var(--line-soft)}
+.q-item:focus-within{background:var(--bg); border-color:var(--line)}
+.q-fields{display:flex; flex-wrap:wrap; gap:6px; align-items:end}
+.q-fields input,.q-fields select{height:34px; font-size:.86rem}
+.q-fields label{margin-bottom:3px}
+/* preset picker sits inside the deliverable field */
+.preset-wrap{position:relative; display:flex}
+.preset-wrap input{padding-right:30px}
+.preset-pick{
+  position:absolute; right:3px; top:3px; bottom:3px; height:auto; width:24px;
+  font-size:.7rem; padding:0; text-align:center; border:0; background:var(--line-soft);
+  color:var(--muted); border-radius:5px; cursor:pointer; appearance:none;
+}
+.preset-pick:hover{color:var(--green)}
 .q-fields > div{flex:1 1 68px; min-width:0}
 .q-fields > div.wide{flex:2 1 108px}
 .q-fields > div.narrow{flex:.6 1 48px}
 .q-fields input,.q-fields select{padding:0 8px}
 .q-fields .narrow input{padding:0 6px}
 .q-fields label{margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.q-fields .del-btn{flex:0 0 26px; height:40px; display:grid; place-items:center; padding:0}
+.q-fields .del-btn{flex:0 0 24px; height:34px; display:grid; place-items:center; padding:0; opacity:.45}
+.q-item:hover .del-btn,.q-item:focus-within .del-btn{opacity:1}
 
 .quote-doc{padding:24px 26px}
 .qd-head{display:flex; justify-content:space-between; gap:16px; border-bottom:2px solid var(--ink); padding-bottom:14px}
