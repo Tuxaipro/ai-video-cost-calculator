@@ -1,0 +1,345 @@
+<title>AI Video Cost Calculator (INR) · July 2026</title>
+<style>
+  :root{
+    --paper:#FBFAF7; --card:#FFFFFF; --ink:#1C2430; --muted:#5B6472;
+    --line:#E3E0D8; --accent:#0E7C5B; --accent-soft:#E7F2ED;
+    --amber:#B45309; --amber-soft:#FBF0E1; --red:#B3261E; --red-soft:#FAEAE8;
+    --head-bg:#F3F1EA; --focus:#0E7C5B;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#14181F; --card:#1B212B; --ink:#E8E6E0; --muted:#9AA3B0;
+      --line:#2C3440; --accent:#3FB08A; --accent-soft:#1C2E28;
+      --amber:#E0954A; --amber-soft:#2E2418; --red:#E0716A; --red-soft:#301B19;
+      --head-bg:#212936; --focus:#3FB08A;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#14181F; --card:#1B212B; --ink:#E8E6E0; --muted:#9AA3B0;
+    --line:#2C3440; --accent:#3FB08A; --accent-soft:#1C2E28;
+    --amber:#E0954A; --amber-soft:#2E2418; --red:#E0716A; --red-soft:#301B19;
+    --head-bg:#212936; --focus:#3FB08A;
+  }
+  :root[data-theme="light"]{
+    --paper:#FBFAF7; --card:#FFFFFF; --ink:#1C2430; --muted:#5B6472;
+    --line:#E3E0D8; --accent:#0E7C5B; --accent-soft:#E7F2ED;
+    --amber:#B45309; --amber-soft:#FBF0E1; --red:#B3261E; --red-soft:#FAEAE8;
+    --head-bg:#F3F1EA; --focus:#0E7C5B;
+  }
+  html{background:var(--paper);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); background:var(--paper); margin:0; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:40px 20px 90px;}
+  h1,h2{font-family:Charter,Georgia,"Times New Roman",serif; line-height:1.2; text-wrap:balance;}
+  h1{font-size:2rem; margin:.2em 0 .25em;}
+  h2{font-size:1.3rem; margin:0 0 .6em;}
+  .eyebrow{text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:600; color:var(--accent); margin-bottom:6px;}
+  .meta{color:var(--muted); font-size:.88rem; max-width:72ch; margin-bottom:26px;}
+  .grid{display:grid; grid-template-columns:360px 1fr; gap:20px; align-items:start;}
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px;}
+  .panel + .panel{margin-top:20px;}
+  label{display:block; font-size:.74rem; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:14px 0 5px;}
+  label:first-of-type{margin-top:0;}
+  select,input[type=number]{
+    width:100%; box-sizing:border-box; padding:9px 10px; font-size:.92rem; color:var(--ink);
+    background:var(--paper); border:1px solid var(--line); border-radius:7px;
+    font-variant-numeric:tabular-nums;
+  }
+  select:focus,input:focus{outline:2px solid var(--focus); outline-offset:1px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .chip{
+    font-size:.78rem; font-weight:600; padding:4px 11px; border-radius:999px; cursor:pointer;
+    background:var(--paper); border:1px solid var(--line); color:var(--muted);
+  }
+  .chip:hover{border-color:var(--accent); color:var(--accent);}
+  .chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+  .switch{display:flex; align-items:center; gap:9px; margin-top:16px; cursor:pointer; user-select:none;}
+  .switch input{accent-color:var(--accent); width:16px; height:16px; cursor:pointer;}
+  .switch span{font-size:.88rem; font-weight:600;}
+  .hint{font-size:.78rem; color:var(--muted); margin-top:4px;}
+  .stack-box{border:1px dashed var(--line); border-radius:8px; padding:12px 14px; margin-top:12px;}
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px;}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px;}
+  .stat.hero{border-color:var(--accent); background:var(--accent-soft);}
+  .stat .k{font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:5px;}
+  .stat .v{font-size:1.55rem; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15;}
+  .stat .s{font-size:.78rem; color:var(--muted); margin-top:3px;}
+  .warn-box{border-left:3px solid var(--red); background:var(--red-soft); padding:10px 14px; border-radius:0 8px 8px 0; margin-top:14px; font-size:.85rem;}
+  .tablewrap{overflow-x:auto; margin-top:14px; border:1px solid var(--line); border-radius:8px; background:var(--card);}
+  table{border-collapse:collapse; width:100%; font-size:.85rem; min-width:560px;}
+  th{background:var(--head-bg); text-align:left; font-weight:600; font-size:.73rem; text-transform:uppercase; letter-spacing:.06em; padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap;}
+  td{padding:8px 12px; border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  td.model{font-weight:600; white-space:nowrap;}
+  tr.sel td{background:var(--accent-soft);}
+  .tag{display:inline-block; font-size:.66rem; font-weight:600; padding:1px 7px; border-radius:999px; white-space:nowrap;}
+  .tag.api{background:var(--accent-soft); color:var(--accent);}
+  .tag.sub{background:var(--amber-soft); color:var(--amber);}
+  .tag.est{background:var(--head-bg); color:var(--muted); border:1px solid var(--line);}
+  .tag.dead{background:var(--red-soft); color:var(--red);}
+  .quote-line{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:.9rem;}
+  .quote-line:last-child{border-bottom:none;}
+  .quote-line .amt{font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .quote-line.total{font-size:1.05rem; font-weight:700; border-top:2px solid var(--ink); border-bottom:none; margin-top:4px; padding-top:10px;}
+  .quote-line.total .amt{color:var(--accent);}
+  footer{margin-top:44px; padding-top:14px; border-top:1px solid var(--line); font-size:.78rem; color:var(--muted); max-width:80ch;}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Interactive Calculator · AI Video Production</div>
+  <h1>AI Video Cost Calculator — INR</h1>
+  <p class="meta">Pricing researched 25 July 2026. Pick a model, set your video length and retry count, and get live generation costs plus a client quote. Default rate ₹96.60/USD (editable). Companion to the full <em>Cost Estimation Report</em>.</p>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>Inputs</h2>
+        <label for="model">Generation model</label>
+        <select id="model"></select>
+        <div class="hint" id="modelHint"></div>
+
+        <label>Finished video length</label>
+        <div class="row2">
+          <input type="number" id="dur" value="1" min="1" step="1" aria-label="Duration value">
+          <select id="durUnit" aria-label="Duration unit">
+            <option value="1">seconds</option>
+            <option value="60" selected>minutes</option>
+          </select>
+        </div>
+        <div class="chips" id="durChips">
+          <button class="chip" data-s="30">30 s</button>
+          <button class="chip on" data-s="60">1 min</button>
+          <button class="chip" data-s="120">2 min</button>
+          <button class="chip" data-s="300">5 min</button>
+          <button class="chip" data-s="600">10 min</button>
+          <button class="chip" data-s="1800">30 min</button>
+          <button class="chip" data-s="3600">60 min</button>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="attempts">Attempts per approval</label>
+            <input type="number" id="attempts" value="8" min="1" max="50" step="1">
+          </div>
+          <div>
+            <label for="fx">₹ per USD</label>
+            <input type="number" id="fx" value="96.60" min="1" step="0.05">
+          </div>
+        </div>
+
+        <label class="switch"><input type="checkbox" id="stackOn"><span>Smart stack (draft cheap, finish premium)</span></label>
+        <div class="stack-box" id="stackBox" hidden>
+          <label for="draftModel">Draft model</label>
+          <select id="draftModel"></select>
+          <div class="row2">
+            <div>
+              <label for="draftN">Draft attempts</label>
+              <input type="number" id="draftN" value="6" min="0" max="49" step="1">
+            </div>
+            <div>
+              <label>Final attempts</label>
+              <input type="number" id="finalN" value="2" disabled>
+            </div>
+          </div>
+          <div class="hint">Final attempts = total − drafts, run on the main model above.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Client quote</h2>
+        <label for="labour">Labour &amp; overhead (₹) — script, edit, VO, PM</label>
+        <input type="number" id="labour" value="12000" min="0" step="500">
+        <div class="row2">
+          <div>
+            <label for="margin">Target gross margin %</label>
+            <input type="number" id="margin" value="60" min="0" max="95" step="1">
+          </div>
+          <div>
+            <label for="gst">GST</label>
+            <select id="gst">
+              <option value="0.18" selected>18% (domestic)</option>
+              <option value="0">0% (export, LUT)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Generation cost</h2>
+        <div class="stats">
+          <div class="stat"><div class="k">Single pass</div><div class="v" id="oneShot">—</div><div class="s" id="oneShotS"></div></div>
+          <div class="stat hero"><div class="k">With retries</div><div class="v" id="withRetry">—</div><div class="s" id="withRetryS"></div></div>
+          <div class="stat"><div class="k">Per finished second</div><div class="v" id="perSec">—</div><div class="s" id="perSecS"></div></div>
+        </div>
+        <div class="warn-box" id="deadWarn" hidden><strong>Warning:</strong> this model's API shuts down 24 September 2026 (OpenAI Sora discontinuation). Do not use it for new production pipelines.</div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <h2>Quote breakdown</h2>
+        <div class="quote-line"><span>AI generation (with retries)</span><span class="amt" id="qAI">—</span></div>
+        <div class="quote-line"><span>Labour &amp; overhead</span><span class="amt" id="qLabour">—</span></div>
+        <div class="quote-line"><span>Total production cost</span><span class="amt" id="qCost">—</span></div>
+        <div class="quote-line"><span>Suggested price (ex-GST) at <span id="qMarginPct">60</span>% margin</span><span class="amt" id="qPrice">—</span></div>
+        <div class="quote-line"><span>GST <span id="qGstPct">18%</span></span><span class="amt" id="qGst">—</span></div>
+        <div class="quote-line total"><span>Invoice total</span><span class="amt" id="qTotal">—</span></div>
+        <div class="hint" id="qProfit"></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <h2>All models at these settings</h2>
+        <div class="hint">Sorted cheapest first · uses your duration, attempts and exchange rate · click a row to select that model.</div>
+        <div class="tablewrap"><table id="cmpTable">
+          <thead><tr><th>Model</th><th>Basis</th><th class="num">₹/sec</th><th class="num">Single pass</th><th class="num">With retries</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Prices collected 25 Jul 2026: Google ai.google.dev pricing (21 Jul 2026) · OpenAI developers.openai.com pricing · Runway docs.dev.runwayml.com · Luma lumalabs.ai/api/pricing · Vidu platform.vidu.com · Pika pika.art/pricing · Kling official API rate card via trackers · Hailuo/Seedance/Hunyuan/Wan via fal.ai &amp; OpenRouter hosted rates. Subscription-equivalent figures assume full credit utilisation. All models generate 4–30 s clips; longer videos are stitched, so cost scales with total seconds. Sora 2 API shuts down 24 Sep 2026.
+  </footer>
+</div>
+
+<script>
+const MODELS = [
+  {id:"seedance15", name:"Seedance 1.5 Pro", tier:"1080p · audio + lip-sync", usd:0.023, basis:"est", basisLabel:"3rd-party (OpenRouter)"},
+  {id:"wan26", name:"Wan 2.6", tier:"1080p · audio", usd:0.040, basis:"est", basisLabel:"3rd-party (OpenRouter)"},
+  {id:"pika720", name:"Pika 2.5 (720p)", tier:"no audio, no API", usd:0.046, basis:"sub", basisLabel:"Subscription equiv."},
+  {id:"veolite", name:"Veo 3.1 Lite (720p)", tier:"audio incl.", usd:0.050, basis:"api", basisLabel:"Official API"},
+  {id:"gen4turbo", name:"Runway Gen-4 Turbo (720p)", tier:"no audio", usd:0.050, basis:"api", basisLabel:"Official API"},
+  {id:"viduq3t", name:"Vidu Q3 Turbo (720p)", tier:"audio separate", usd:0.050, basis:"api", basisLabel:"Official API (midpoint $0.035–0.065)"},
+  {id:"ray720", name:"Luma Ray3.2 (720p)", tier:"audio layered", usd:0.060, basis:"api", basisLabel:"Official API"},
+  {id:"hunyuan", name:"Hunyuan Video 1.5 (480p)", tier:"no audio", usd:0.075, basis:"est", basisLabel:"3rd-party (fal.ai)"},
+  {id:"hailuo", name:"Hailuo 2.3 (1080p)", tier:"no audio · 6 s clips", usd:0.080, basis:"est", basisLabel:"3rd-party (OpenRouter $0.0817)"},
+  {id:"kling", name:"Kling 3.0 Standard (720p)", tier:"native 4K available", usd:0.084, basis:"api", basisLabel:"Official API"},
+  {id:"pika1080", name:"Pika 2.5 (1080p)", tier:"no audio, no API", usd:0.091, basis:"sub", basisLabel:"Subscription equiv."},
+  {id:"veofast", name:"Veo 3.1 Fast (720p)", tier:"audio incl. · $0.12 @1080p", usd:0.100, basis:"api", basisLabel:"Official API"},
+  {id:"sora2", name:"Sora 2 (720p)", tier:"audio incl.", usd:0.100, basis:"api", basisLabel:"Official API", dead:true},
+  {id:"wan27", name:"Wan 2.7 (1080p)", tier:"audio incl.", usd:0.100, basis:"est", basisLabel:"3rd-party (fal.ai)"},
+  {id:"gen45", name:"Runway Gen-4.5", tier:"audio incl. · best physics", usd:0.120, basis:"api", basisLabel:"Official API"},
+  {id:"viduq3p", name:"Vidu Q3 Pro (1080p)", tier:"character consistency", usd:0.120, basis:"api", basisLabel:"Official API"},
+  {id:"klingpro", name:"Kling 3.0 Pro + audio", tier:"native audio", usd:0.140, basis:"api", basisLabel:"Official API"},
+  {id:"seedancecn", name:"Seedance 2.0 (official CN)", tier:"~¥1/sec Volcano Engine", usd:0.140, basis:"api", basisLabel:"Official API (China)"},
+  {id:"ray1080", name:"Luma Ray3.2 (1080p)", tier:"HDR available", usd:0.240, basis:"api", basisLabel:"Official API"},
+  {id:"sora2pro", name:"Sora 2 Pro (720p)", tier:"$0.70 @1080p", usd:0.300, basis:"api", basisLabel:"Official API", dead:true},
+  {id:"seedance20", name:"Seedance 2.0 (720p, fal)", tier:"audio incl. · $0.68 @1080p", usd:0.300, basis:"est", basisLabel:"3rd-party (fal.ai)"},
+  {id:"veostd", name:"Veo 3.1 Standard (1080p)", tier:"audio incl.", usd:0.400, basis:"api", basisLabel:"Official API"},
+  {id:"veostd4k", name:"Veo 3.1 Standard (4K)", tier:"audio incl.", usd:0.600, basis:"api", basisLabel:"Official API"},
+];
+const $ = id => document.getElementById(id);
+const inr = new Intl.NumberFormat("en-IN", {maximumFractionDigits:0});
+const inr2 = new Intl.NumberFormat("en-IN", {maximumFractionDigits:2, minimumFractionDigits:2});
+const fmt = v => "₹" + inr.format(Math.round(v));
+const TAG = {api:["api","Official API"], sub:["sub","Subscription equiv."], est:["est","3rd-party / est."]};
+
+function fillSelect(sel, defaultId){
+  sel.innerHTML = "";
+  MODELS.forEach((m,i)=>{
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = m.name + " — $" + m.usd.toFixed(3) + "/s" + (m.dead ? " ⚠ shutdown" : "");
+    if(m.id === defaultId) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+fillSelect($("model"), "klingpro");
+fillSelect($("draftModel"), "seedance15");
+
+function durationSeconds(){
+  const v = parseFloat($("dur").value) || 0;
+  return Math.max(0, v * parseFloat($("durUnit").value));
+}
+function calc(){
+  const fx = parseFloat($("fx").value) || 96.60;
+  const secs = durationSeconds();
+  const attempts = Math.max(1, parseInt($("attempts").value) || 1);
+  const main = MODELS[+$("model").value];
+  const stackOn = $("stackOn").checked;
+  const draft = MODELS[+$("draftModel").value];
+  let draftN = Math.min(Math.max(0, parseInt($("draftN").value) || 0), attempts - 1);
+  const finalN = attempts - draftN;
+  $("finalN").value = finalN;
+  $("stackBox").hidden = !stackOn;
+
+  const mainRate = main.usd * fx;          // ₹ per generated second
+  const draftRate = draft.usd * fx;
+  const onePass = mainRate * secs;
+  const retryCost = stackOn
+    ? (draftRate * draftN + mainRate * finalN) * secs
+    : mainRate * attempts * secs;
+  const perFinished = secs > 0 ? retryCost / secs : 0;
+
+  $("oneShot").textContent = fmt(onePass);
+  $("oneShotS").textContent = "₹" + inr2.format(mainRate) + "/sec · " + main.basisLabel;
+  $("withRetry").textContent = fmt(retryCost);
+  $("withRetryS").textContent = stackOn
+    ? draftN + "× " + draft.name.split(" (")[0] + " + " + finalN + "× " + main.name.split(" (")[0]
+    : attempts + " attempts on " + main.name.split(" (")[0];
+  $("perSec").textContent = "₹" + inr2.format(perFinished);
+  $("perSecS").textContent = "per approved finished second";
+  $("modelHint").textContent = main.tier + " · " + main.basisLabel;
+  $("deadWarn").hidden = !(main.dead || (stackOn && draft.dead));
+
+  // quote
+  const labour = Math.max(0, parseFloat($("labour").value) || 0);
+  const marginPct = Math.min(95, Math.max(0, parseFloat($("margin").value) || 0));
+  const gstRate = parseFloat($("gst").value);
+  const cost = retryCost + labour;
+  const price = marginPct >= 100 ? cost : cost / (1 - marginPct/100);
+  const gstAmt = price * gstRate;
+  $("qAI").textContent = fmt(retryCost);
+  $("qLabour").textContent = fmt(labour);
+  $("qCost").textContent = fmt(cost);
+  $("qMarginPct").textContent = inr.format(marginPct);
+  $("qPrice").textContent = fmt(price);
+  $("qGstPct").textContent = (gstRate*100) + "%";
+  $("qGst").textContent = fmt(gstAmt);
+  $("qTotal").textContent = fmt(price + gstAmt);
+  $("qProfit").textContent = "Gross profit " + fmt(price - cost) + " on this deliverable (before tool subscriptions and taxes on profit).";
+
+  // comparison table
+  const tb = $("cmpTable").querySelector("tbody");
+  tb.innerHTML = "";
+  [...MODELS].sort((a,b)=>a.usd-b.usd).forEach(m=>{
+    const r = m.usd * fx;
+    const tr = document.createElement("tr");
+    if(m === main) tr.className = "sel";
+    tr.style.cursor = "pointer";
+    const t = TAG[m.basis];
+    tr.innerHTML =
+      '<td class="model">' + m.name + (m.dead ? ' <span class="tag dead">Sep 2026</span>' : '') + '</td>' +
+      '<td><span class="tag ' + t[0] + '">' + t[1] + '</span></td>' +
+      '<td class="num">₹' + inr2.format(r) + '</td>' +
+      '<td class="num">' + fmt(r * secs) + '</td>' +
+      '<td class="num">' + fmt(r * secs * attempts) + '</td>';
+    tr.addEventListener("click", ()=>{ $("model").value = MODELS.indexOf(m); calc(); });
+    tb.appendChild(tr);
+  });
+
+  // chip highlight
+  document.querySelectorAll("#durChips .chip").forEach(c=>{
+    c.classList.toggle("on", +c.dataset.s === secs);
+  });
+}
+
+document.querySelectorAll("#durChips .chip").forEach(c=>{
+  c.addEventListener("click", ()=>{
+    const s = +c.dataset.s;
+    if(s % 60 === 0 && s >= 60){ $("dur").value = s/60; $("durUnit").value = "60"; }
+    else { $("dur").value = s; $("durUnit").value = "1"; }
+    calc();
+  });
+});
+["model","dur","durUnit","attempts","fx","stackOn","draftModel","draftN","labour","margin","gst"]
+  .forEach(id => { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
+calc();
+</script>
