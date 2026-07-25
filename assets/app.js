@@ -1,5 +1,7 @@
-/* Hisaab · AI Video Cost Studio — app logic
-   All state persists in localStorage. Defaults = July 2026 research prices. */
+/* AI Video Cost Calculation Tool — app logic
+   All state persists in localStorage under the "hisaab:" key prefix
+   (kept as-is internally so existing saved data isn't reset by the rename).
+   Defaults = July 2026 research prices. */
 (() => {
 "use strict";
 

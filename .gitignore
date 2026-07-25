@@ -1,0 +1,26 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs & temp
+*.log
+*.tmp
+.cache/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Deploy / local tooling
+.vercel/
+.wrangler/
+dist/
+node_modules/

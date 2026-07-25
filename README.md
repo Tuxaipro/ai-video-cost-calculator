@@ -1,4 +1,4 @@
-# Hisaab · AI Video Cost Studio
+# AI Video Cost Calculation Tool
 
 Static, dependency-free web app for costing AI video production in INR and quoting clients in India.
 Open `index.html` in a browser, or host the folder on any static host.
@@ -55,3 +55,16 @@ vercel deploy --prod
 
 Or connect the Git repository in the Vercel dashboard — every push to `main` redeploys. No build
 step, framework preset, or environment variables are required.
+
+## SEO checklist for your domain
+
+The page ships with a title, meta description, Open Graph/Twitter tags, and a `WebApplication`
+JSON-LD block, plus `robots.txt` and `sitemap.xml`. Two things use a placeholder and need your real
+domain once you deploy:
+
+1. In `robots.txt` and `sitemap.xml`, replace `https://example.com` with your live URL.
+2. In `index.html`, uncomment/add a canonical tag and an `og:url` meta tag pointing at your domain
+   (see the `<!-- Once deployed -->` comment in `<head>`).
+
+`RATECARD_VERSION` bumps (see above) are also a natural reason to update `sitemap.xml`'s
+`<lastmod>` date, signalling fresh content to crawlers.

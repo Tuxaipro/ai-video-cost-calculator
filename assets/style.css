@@ -1,4 +1,4 @@
-/* ── Hisaab · AI Video Cost Studio ─────────────────────────────
+/* ── AI Video Cost Calculation Tool ─────────────────────────────
    Studio-ledger aesthetic: paper & banyan green, marigold accent.
    Display: Fraunces · UI: Schibsted Grotesk · Numbers: Spline Sans Mono */
 
@@ -38,8 +38,9 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
   background:var(--green-deep); color:#F6F3EA; font-family:"Fraunces",serif;
   font-size:1.35rem; font-weight:700;
 }
-.brand-name{font-family:"Fraunces",serif; font-weight:700; font-size:1.25rem; letter-spacing:.01em}
-.brand-sub{font-size:.68rem; text-transform:uppercase; letter-spacing:.16em; color:var(--muted)}
+.brand-name{font-family:"Fraunces",serif; font-weight:700; font-size:1.05rem; letter-spacing:.005em; line-height:1.2}
+.brand-sub{font-size:.68rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted)}
+@media (max-width:560px){ .brand-name{font-size:.92rem} }
 .tabs{display:flex; gap:4px; flex:1; flex-wrap:wrap}
 .tab{
   border:0; background:none; color:var(--muted); font:inherit; font-weight:600; font-size:.9rem;
