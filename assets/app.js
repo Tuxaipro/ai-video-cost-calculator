@@ -336,11 +336,52 @@ function quoteTotals(){
   const gst = price * (QUOTE.gst||0)/100;
   return {ai, labour, cost, margin, price, gst, total:price+gst};
 }
-/* the placeholder is the collapsed button face only — `hidden` keeps it
-   out of the popup, where it rendered as a blank checked row */
-function presetOptions(list, labelKey){
-  return '<option value="" hidden>▾</option>' +
-    list.map((p,i)=>'<option value="'+i+'">'+esc(p[labelKey])+'</option>').join("");
+/* ── preset dropdown ──────────────────────────────────────────
+   A native <select> shrunk to a 22px control made the browser render an
+   oversized OS menu anchored to nothing. This is a small custom listbox
+   instead: anchored to its field, styled like the rest of the app, and
+   keyboard operable. */
+let openMenu = null;
+function closePresetMenu(){
+  if(!openMenu) return;
+  openMenu.menu.hidden = true;
+  openMenu.btn.setAttribute("aria-expanded","false");
+  openMenu = null;
+}
+document.addEventListener("click", e=>{
+  if(openMenu && !openMenu.wrap.contains(e.target)) closePresetMenu();
+});
+document.addEventListener("keydown", e=>{
+  if(!openMenu) return;
+  const items = [...openMenu.menu.querySelectorAll(".preset-item")];
+  const at = items.indexOf(document.activeElement);
+  if(e.key === "Escape"){ e.preventDefault(); const b = openMenu.btn; closePresetMenu(); b.focus(); }
+  else if(e.key === "ArrowDown"){ e.preventDefault(); (items[at+1] || items[0]).focus(); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); (items[at-1] || items[items.length-1]).focus(); }
+});
+
+function attachPresetMenu(wrap, list, labelKey, onPick){
+  const btn = el("button", {type:"button", class:"preset-btn", "aria-haspopup":"listbox",
+                            "aria-expanded":"false", title:"Fill from a preset"},
+    '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.75 6 6.25 11 1.75"/></svg>');
+  const menu = el("div", {class:"preset-menu", role:"listbox", hidden:"hidden"});
+  list.forEach((p,i)=>{
+    const item = el("button", {type:"button", class:"preset-item", role:"option"}, esc(p[labelKey]));
+    item.addEventListener("click", ()=>{ closePresetMenu(); btn.focus(); onPick(i); });
+    menu.appendChild(item);
+  });
+  btn.addEventListener("click", e=>{
+    e.stopPropagation();
+    const wasOpen = openMenu && openMenu.menu === menu;
+    closePresetMenu();
+    if(wasOpen) return;
+    menu.hidden = false;
+    btn.setAttribute("aria-expanded","true");
+    openMenu = {wrap, menu, btn};
+    menu.scrollTop = 0;
+  });
+  wrap.appendChild(btn);
+  wrap.appendChild(menu);
 }
 
 function renderQuoteEditor(){
@@ -349,9 +390,14 @@ function renderQuoteEditor(){
   $("qMargin").value = QUOTE.margin;
   $("qGst").value = String(QUOTE.gst);
   $("qAttemptsNote").textContent = " ("+S.attempts+")";
-  const tp = $("qTitlePreset");
-  if(!tp.options.length) tp.innerHTML = presetOptions(PROJECT_PRESETS, "title");
-  tp.value = "";
+  if(!$("qTitleWrap").querySelector(".preset-btn")){
+    attachPresetMenu($("qTitleWrap"), PROJECT_PRESETS, "title", i=>{
+      const p = PROJECT_PRESETS[i];
+      QUOTE.title = p.title;
+      QUOTE.items = structuredClone(p.items);
+      saveAll(); renderQuote();
+    });
+  }
 
   const host = $("qItems"); host.innerHTML = "";
   QUOTE.items.forEach((it, i)=>{
@@ -361,9 +407,6 @@ function renderQuoteEditor(){
         '<div class="wide">'+(i===0?'<label>Deliverable</label>':'')+
           '<div class="preset-wrap">'+
             '<input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel">'+
-            '<select class="preset-pick" title="Fill from a preset deliverable" aria-label="Choose a preset deliverable">'+
-              presetOptions(PRESETS, "label")+
-            '</select>'+
           '</div></div>'+
         '<div class="wide">'+(i===0?'<label>Model</label>':'')+'<select data-f="modelId"></select></div>'+
         '<div class="narrow">'+(i===0?'<label>Sec</label>':'')+'<input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1" aria-label="Seconds"></div>'+
@@ -372,9 +415,8 @@ function renderQuoteEditor(){
         '<div>'+(i===0?'<label>AI cost</label>':'')+'<input type="number" value="'+Math.round(itemAI(it))+'" disabled aria-label="AI cost"></div>'+
         '<button class="del-btn" title="Remove item" aria-label="Remove item">✕</button>'+
       '</div>';
-    box.querySelector(".preset-pick").addEventListener("change", e=>{
-      const p = PRESETS[+e.target.value];
-      if(!p) return;
+    attachPresetMenu(box.querySelector(".preset-wrap"), PRESETS, "label", i=>{
+      const p = PRESETS[i];
       Object.assign(it, {label:p.label, secs:p.secs, qty:p.qty, labour:p.labour});
       saveAll(); renderQuote();
     });
@@ -394,13 +436,6 @@ function renderQuoteEditor(){
     host.appendChild(box);
   });
 }
-$("qTitlePreset").addEventListener("change", e=>{
-  const p = PROJECT_PRESETS[+e.target.value];
-  if(!p) return;
-  QUOTE.title = p.title;
-  QUOTE.items = structuredClone(p.items);
-  saveAll(); renderQuote();
-});
 $("qAdd").addEventListener("click", ()=>{
   QUOTE.items.push({label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000});
   saveAll(); renderQuote();

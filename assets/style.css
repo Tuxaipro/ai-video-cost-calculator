@@ -119,6 +119,13 @@ select,input[type=number],input[type=text]{
   width:100%; height:40px; padding:0 11px; font:inherit; font-size:.92rem; color:var(--ink);
   background:var(--bg); border:1px solid var(--line); border-radius:8px;
 }
+/* one chevron for every native select, instead of the OS default */
+select{
+  appearance:none; -webkit-appearance:none; padding-right:28px; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.75 6 6.25 11 1.75' fill='none' stroke='%235B6472' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 9px center; background-size:11px 7px;
+}
+select:hover{border-color:var(--green)}
 input[type=number]{font-family:"Spline Sans Mono",monospace; text-align:right}
 input:disabled{color:var(--muted); background:var(--line-soft); border-color:var(--line-soft)}
 select:focus,input:focus{outline:2px solid var(--green); outline-offset:1px}
@@ -220,20 +227,39 @@ tr.m-add td{background:var(--green-soft)}
 .q-fields{display:flex; flex-wrap:wrap; gap:6px; align-items:end}
 .q-fields input,.q-fields select{height:34px; font-size:.86rem}
 .q-fields label{margin-bottom:3px}
-/* preset picker sits inside the deliverable field */
+/* ── preset dropdown: a button inside the field + its own menu ── */
 .preset-wrap{position:relative; display:flex; width:100%}
-.q-fields .preset-wrap input{padding-right:30px}
-.q-fields .preset-pick{
-  position:absolute; right:4px; top:4px; width:22px; height:26px; min-width:0;
-  font-size:.62rem; line-height:26px; padding:0; text-align:center; text-align-last:center;
-  border:0; background:var(--line-soft); color:var(--muted); border-radius:5px;
-  cursor:pointer; appearance:none; -webkit-appearance:none;
+.preset-wrap input{padding-right:34px}
+.preset-btn{
+  position:absolute; right:5px; top:50%; transform:translateY(-50%);
+  width:24px; height:24px; display:grid; place-items:center; padding:0;
+  border:0; border-radius:6px; background:var(--line-soft); color:var(--muted); cursor:pointer;
 }
-.q-fields .preset-pick:hover{background:var(--green-soft); color:var(--green)}
+.preset-btn svg{width:11px; height:7px; fill:none; stroke:currentColor; stroke-width:1.7;
+  stroke-linecap:round; stroke-linejoin:round}
+.preset-btn:hover{background:var(--green-soft); color:var(--green)}
+.preset-btn[aria-expanded="true"]{background:var(--green); color:#F6F3EA}
+.preset-btn:focus-visible{outline:2px solid var(--green); outline-offset:1px}
+.q-fields .preset-wrap input{padding-right:32px}
+.q-fields .preset-btn{width:22px; height:22px}
+
+.preset-menu{
+  position:absolute; z-index:40; top:calc(100% + 6px); right:0;
+  min-width:250px; max-width:320px; max-height:290px; overflow-y:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  padding:5px; box-shadow:0 14px 34px -10px rgba(27,36,31,.28);
+}
+.preset-item{
+  display:block; width:100%; text-align:left; font:inherit; font-size:.85rem;
+  padding:7px 10px; border:0; border-radius:6px; background:none; color:var(--ink);
+  cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.preset-item:hover,.preset-item:focus{background:var(--green-soft); color:var(--green); outline:none}
 .q-fields > div{flex:1 1 74px; min-width:0}
 .q-fields > div.wide{flex:2.6 1 165px}
 .q-fields > div.narrow{flex:.6 1 48px}
-.q-fields input,.q-fields select{padding:0 8px}
+.q-fields input{padding:0 8px}
+.q-fields select{padding:0 24px 0 8px; background-position:right 7px center}
 .q-fields .narrow input{padding:0 6px}
 .q-fields label{margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .q-fields .del-btn{flex:0 0 24px; height:34px; display:grid; place-items:center; padding:0; opacity:.45}
@@ -263,16 +289,6 @@ tr.m-add td{background:var(--green-soft)}
 .qd-notes{margin-top:20px; font-size:.75rem; color:var(--muted); border-top:1px solid var(--line-soft); padding-top:10px}
 .internal-note{margin-top:12px}
 
-/* the project-title preset picker matches the line-item one */
-.qd-fields .preset-wrap{position:relative; display:flex; width:100%}
-.qd-fields .preset-wrap input{padding-right:34px}
-.qd-fields .preset-pick{
-  position:absolute; right:5px; top:5px; width:24px; height:30px; min-width:0;
-  font-size:.65rem; padding:0; text-align:center; text-align-last:center;
-  border:0; background:var(--line-soft); color:var(--muted); border-radius:5px;
-  cursor:pointer; appearance:none; -webkit-appearance:none;
-}
-.qd-fields .preset-pick:hover{background:var(--green-soft); color:var(--green)}
 
 /* ── drawer ── */
 .drawer-scrim{position:fixed; inset:0; background:rgba(15,22,19,.45); z-index:60}
