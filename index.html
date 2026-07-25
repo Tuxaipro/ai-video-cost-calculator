@@ -118,67 +118,65 @@
 
   <!-- ══════════ PROJECT QUOTE ══════════ -->
   <section class="tabpane" id="tab-quote">
-    <div class="grid">
-      <div class="col-inputs">
-        <div class="panel">
-          <h2>Quote details</h2>
+    <div class="panel no-print">
+      <h2>Quote details</h2>
+      <div class="qd-fields">
+        <div>
           <label for="qClient">Client name</label>
           <input type="text" id="qClient" placeholder="Acme Foods Pvt Ltd">
+        </div>
+        <div>
           <label for="qTitle">Project title</label>
           <input type="text" id="qTitle" placeholder="Diwali campaign — reel set">
-          <div class="row2">
-            <div>
-              <label for="qMargin">Gross margin %</label>
-              <input type="number" id="qMargin" min="0" max="95" step="1">
-            </div>
-            <div>
-              <label for="qGst">GST</label>
-              <select id="qGst">
-                <option value="18">18% (domestic)</option>
-                <option value="0">0% (export, LUT)</option>
-              </select>
-            </div>
-          </div>
         </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Line items</h2>
-            <button class="btn small" id="qAdd">+ Add item</button>
-          </div>
-          <div id="qItems"></div>
-          <p class="hint">Labour = script, edit, VO, music, PM per item. AI cost uses each item's model with your default attempts<span id="qAttemptsNote"></span>.</p>
+        <div>
+          <label for="qMargin">Gross margin %</label>
+          <input type="number" id="qMargin" min="0" max="95" step="1">
         </div>
-
-        <div class="btnrow">
-          <button class="btn primary" id="qPrint">Print / save as PDF</button>
-          <button class="btn" id="qCopy">Copy summary</button>
+        <div>
+          <label for="qGst">GST</label>
+          <select id="qGst">
+            <option value="18">18% (domestic)</option>
+            <option value="0">0% (export, LUT)</option>
+          </select>
         </div>
-      </div>
-
-      <div class="col-results">
-        <div class="quote-doc panel" id="quoteDoc">
-          <div class="qd-head">
-            <div>
-              <div class="qd-agency" id="qdAgency">Your Studio</div>
-              <div class="qd-sub">AI Video Production — Quotation</div>
-            </div>
-            <div class="qd-meta">
-              <div id="qdDate"></div>
-              <div id="qdRef"></div>
-            </div>
-          </div>
-          <div class="qd-client" id="qdClient"></div>
-          <div class="tablewrap"><table class="qd-table" id="qdTable">
-            <thead><tr><th>Deliverable</th><th class="num">Qty</th><th class="num">Length</th><th class="num">Amount</th></tr></thead>
-            <tbody></tbody>
-          </table></div>
-          <div class="qd-totals" id="qdTotals"></div>
-          <div class="qd-notes">Includes 2 revision rounds. Additional re-briefs billed separately. Validity 30 days. <span id="qdGstNote"></span></div>
-        </div>
-        <p class="hint internal-note" id="qInternal"></p>
       </div>
     </div>
+
+    <div class="panel no-print">
+      <div class="panel-head">
+        <h2>Line items</h2>
+        <button class="btn small" id="qAdd">+ Add item</button>
+      </div>
+      <div id="qItems"></div>
+      <p class="hint">Labour = script, edit, VO, music, PM per item. AI cost uses each item's model with your default attempts<span id="qAttemptsNote"></span>.</p>
+    </div>
+
+    <div class="btnrow no-print">
+      <button class="btn primary" id="qPrint">Print / save as PDF</button>
+      <button class="btn" id="qCopy">Copy summary</button>
+    </div>
+
+    <div class="quote-doc panel" id="quoteDoc">
+      <div class="qd-head">
+        <div>
+          <div class="qd-agency" id="qdAgency">Your Studio</div>
+          <div class="qd-sub">AI Video Production — Quotation</div>
+        </div>
+        <div class="qd-meta">
+          <div id="qdDate"></div>
+          <div id="qdRef"></div>
+        </div>
+      </div>
+      <div class="qd-client" id="qdClient"></div>
+      <div class="tablewrap"><table class="qd-table" id="qdTable">
+        <thead><tr><th>Deliverable</th><th class="num">Qty</th><th class="num">Length</th><th class="num">Amount</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="qd-totals" id="qdTotals"></div>
+      <div class="qd-notes">Includes 2 revision rounds. Additional re-briefs billed separately. Validity 30 days. <span id="qdGstNote"></span></div>
+    </div>
+    <p class="hint internal-note" id="qInternal"></p>
   </section>
 
   <!-- ══════════ PACKAGES ══════════ -->
