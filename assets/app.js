@@ -336,8 +336,10 @@ function quoteTotals(){
   const gst = price * (QUOTE.gst||0)/100;
   return {ai, labour, cost, margin, price, gst, total:price+gst};
 }
+/* the placeholder is the collapsed button face only — `hidden` keeps it
+   out of the popup, where it rendered as a blank checked row */
 function presetOptions(list, labelKey){
-  return '<option value="">▾</option>' +
+  return '<option value="" hidden>▾</option>' +
     list.map((p,i)=>'<option value="'+i+'">'+esc(p[labelKey])+'</option>').join("");
 }
 
