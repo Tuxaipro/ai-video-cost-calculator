@@ -123,6 +123,7 @@ select:focus,input:focus{outline:2px solid var(--green); outline-offset:1px}
 .btn.ghost{background:none; color:var(--muted)}
 .btn.ghost:hover{color:var(--red); border-color:var(--red)}
 .btnrow{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
+.quote-actions{margin-top:0; margin-bottom:12px; justify-content:flex-end}
 
 /* ── stats ── */
 .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:14px}
