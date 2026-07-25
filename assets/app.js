@@ -4,6 +4,11 @@
 "use strict";
 
 /* ── defaults ─────────────────────────────────────────────── */
+/* Bump RATECARD_VERSION whenever the researched prices below change.
+   On the next visit every browser replaces its researched rows with
+   these figures, keeping any models the user added and all their
+   quotes, packages and settings. */
+const RATECARD_VERSION = "2026-07-25";
 const DEFAULT_MODELS = [
   {id:"seedance15", name:"Seedance 1.5 Pro",           tier:"1080p · audio + lip-sync",        usd:0.023, basis:"est"},
   {id:"wan26",      name:"Wan 2.6",                    tier:"1080p · audio",                   usd:0.040, basis:"est"},
@@ -61,7 +66,21 @@ let S      = store.get("settings", DEFAULT_SETTINGS);
 let MODELS = store.get("models",   DEFAULT_MODELS);
 let QUOTE  = store.get("quote",    DEFAULT_QUOTE);
 let PACKS  = store.get("packs",    DEFAULT_PACKS);
-const saveAll = () => { store.set("settings",S); store.set("models",MODELS); store.set("quote",QUOTE); store.set("packs",PACKS); };
+const saveAll = () => {
+  store.set("settings",S); store.set("models",MODELS); store.set("quote",QUOTE);
+  store.set("packs",PACKS); store.set("modelsVersion", RATECARD_VERSION);
+};
+
+/* Ship new researched prices: replace the built-in rows with the current
+   defaults, keep models the user added, leave everything else alone. */
+let ratecardUpdated = false;
+if(store.get("modelsVersion", "") !== RATECARD_VERSION){
+  const mine = MODELS.filter(m => m.custom);
+  ratecardUpdated = store.get("modelsVersion", "") !== "";
+  MODELS = structuredClone(DEFAULT_MODELS).concat(mine);
+  store.set("models", MODELS);
+  store.set("modelsVersion", RATECARD_VERSION);
+}
 
 /* ── helpers ──────────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
@@ -398,6 +417,9 @@ $("pReset").addEventListener("click", ()=>{ PACKS = structuredClone(DEFAULT_PACK
 /* ── rate card (read-only, with add-model row) ────────────── */
 let addingModel = false;
 function renderModelsTable(){
+  const custom = MODELS.filter(m=>m.custom).length;
+  $("mVer").textContent = "— researched prices v" + RATECARD_VERSION + ", read-only" +
+    (custom ? " · " + custom + " added by you" : "");
   const tb = $("mTable").querySelector("tbody"); tb.innerHTML = "";
 
   if(addingModel){
@@ -442,10 +464,13 @@ function renderModelsTable(){
       '<td>'+esc(m.tier)+'</td>'+
       '<td class="num">$'+m.usd.toFixed(3)+'</td>'+
       '<td class="num">₹'+nf2.format(rateInr(m))+'</td>'+
-      '<td><span class="tag '+t[0]+'">'+t[1]+'</span></td>'+
-      '<td>'+(m.custom?'<button class="del-btn" title="Remove model" aria-label="Remove model">✕</button>':'')+'</td>';
-    const del = tr.querySelector(".del-btn");
-    if(del) del.addEventListener("click", ()=>{ MODELS.splice(i,1); saveAll(); renderAll(); });
+      '<td><span class="tag '+t[0]+'">'+t[1]+'</span>'+(m.custom?' <span class="tag est">added</span>':'')+'</td>'+
+      '<td><button class="del-btn" title="'+(m.custom?"Remove this model":"Hide this model — it returns with the next price update")+
+        '" aria-label="Remove model">✕</button></td>';
+    tr.querySelector(".del-btn").addEventListener("click", ()=>{
+      if(MODELS.length <= 1) return;
+      MODELS.splice(i,1); saveAll(); renderAll();
+    });
     tb.appendChild(tr);
   });
 }
@@ -459,6 +484,11 @@ function renderAll(){
   renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks(); renderModelsTable();
 }
 renderAll();
+if(ratecardUpdated){                           // new researched prices arrived
+  fxNote = "rate card updated to v" + RATECARD_VERSION;
+  renderRibbon();
+  setTimeout(()=>{ fxNote = ""; renderRibbon(); }, 6000);
+}
 refreshFx();                                   // fetch once per day on load
 setInterval(()=>refreshFx(), 60*60*1000);      // re-check hourly if the tab stays open
 })();
