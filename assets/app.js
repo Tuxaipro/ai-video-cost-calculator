@@ -10,7 +10,7 @@
    On the next visit every browser replaces its researched rows with
    these figures, keeping any models the user added and all their
    quotes, packages and settings. */
-const RATECARD_VERSION = "2026-07-25";
+const RATECARD_VERSION = "2026-07-26";
 const DEFAULT_MODELS = [
   {id:"seedance15", name:"Seedance 1.5 Pro",           tier:"1080p · audio + lip-sync",        usd:0.023, basis:"est"},
   {id:"wan26",      name:"Wan 2.6",                    tier:"1080p · audio",                   usd:0.040, basis:"est"},
@@ -23,6 +23,7 @@ const DEFAULT_MODELS = [
   {id:"hailuo",     name:"Hailuo 2.3 (1080p)",         tier:"no audio · 6 s clips",            usd:0.080, basis:"est"},
   {id:"kling",      name:"Kling 3.0 Standard (720p)",  tier:"native 4K available",             usd:0.084, basis:"api"},
   {id:"pika1080",   name:"Pika 2.5 (1080p)",           tier:"no audio · no API",               usd:0.091, basis:"sub"},
+  {id:"omniflash",  name:"Gemini Omni Flash (720p)",   tier:"talk-to-edit · ≤10 s clips",      usd:0.100, basis:"api"},
   {id:"veofast",    name:"Veo 3.1 Fast (720p)",        tier:"audio · $0.12 @1080p",            usd:0.100, basis:"api"},
   {id:"sora2",      name:"Sora 2 (720p)",              tier:"audio included",                  usd:0.100, basis:"api", dead:true},
   {id:"wan27",      name:"Wan 2.7 (1080p)",            tier:"audio included",                  usd:0.100, basis:"est"},
@@ -36,8 +37,8 @@ const DEFAULT_MODELS = [
   {id:"veostd",     name:"Veo 3.1 Standard (1080p)",   tier:"audio included",                  usd:0.400, basis:"api"},
   {id:"veostd4k",   name:"Veo 3.1 Standard (4K)",      tier:"audio included",                  usd:0.600, basis:"api"},
 ];
-const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:60, agency:"", round:500, fxAuto:true, fxAt:0};
-const DEFAULT_QUOTE = {client:"", title:"", margin:60, gst:18, items:[
+const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:30, agency:"", round:500, fxAuto:true, fxAt:0};
+const DEFAULT_QUOTE = {client:"", title:"", margin:30, gst:18, items:[
   {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
   {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
 ]};
@@ -139,7 +140,7 @@ let QUOTE  = store.get("quote", DEFAULT_QUOTE);
   const docs = store.raw("docs");
   if(docs && docs.length){
     const d = docs.find(x => x.type === "project") || docs[0];
-    QUOTE = {client:d.client || "", title:d.title || "", margin: Math.round(d.margin ?? 60),
+    QUOTE = {client:d.client || "", title:d.title || "", margin: Math.round(d.margin ?? 30),
              gst: d.gst ?? 18, items: d.items || structuredClone(DEFAULT_QUOTE.items)};
   }
   ["docs","activeDoc","packs"].forEach(k => localStorage.removeItem("hisaab:"+k));
@@ -263,7 +264,7 @@ $("sWipe").addEventListener("click", ()=>{
 /* ── ribbon ───────────────────────────────────────────────── */
 function renderRibbon(){
   $("fxRibbon").innerHTML =
-    "Rate card researched <b>25 Jul 2026</b> · <b>₹" + nf2.format(S.fx) + "/USD</b> (" + fxStatus() + ")" +
+    "Rate card researched <b>26 Jul 2026</b> · <b>₹" + nf2.format(S.fx) + "/USD</b> (" + fxStatus() + ")" +
     (S.fxAuto ? ' <button class="fx-now" id="fxNow"' + (fxBusy ? " disabled" : "") +
        ' title="Fetch the latest USD→INR rate now">Update now</button>' : "") +
     (fxNote ? ' <span class="fx-note">' + fxNote + "</span>" : "") +

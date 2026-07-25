@@ -30,7 +30,7 @@ with the new figures, and keeps the visitor's own added models, quotes, packages
 short "rate card updated" notice appears in the ribbon. Forgetting step 3 means existing visitors
 keep the old prices, because their saved copy wins.
 
-Prices last researched: **25 July 2026** (`RATECARD_VERSION = "2026-07-25"`).
+Prices last researched: **26 July 2026** (`RATECARD_VERSION = "2026-07-26"`).
 
 Known to go stale soon: the two Sora rows die when OpenAI shuts the Videos API down on
 **24 September 2026**; Seedance 2.5 pricing was unannounced at research time; Kling and Hailuo
