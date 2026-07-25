@@ -6,8 +6,11 @@ Open `index.html` in a browser, or host the folder on any static host.
 - **Calculator** — cost per second, per video and with retries, plus one table that doubles as the
   rate card: every model's researched USD price, tier notes, basis and live cost for the job you are
   pricing. Read-only; “+ Add model” appends your own (tagged “added”).
-- **Project Quote** — line-item quote builder with printable client quotation (GST / SAC 998386)
-- **Packages** — monthly retainers with live margin health
+- **Quotes & Retainers** — one builder for both one-off project quotes and monthly retainers. Same
+  line items and cost engine; a per-document toggle decides whether you set the margin and get a
+  price, or set a price and see the margin it yields. Every document prints as a client-facing
+  quotation (GST / SAC 998386, or zero-rated export). The cards along the top switch documents and
+  double as a menu of your retainer tiers with their prices and margins.
 
 All state (settings, added models, quote, packages) is saved in the visitor's browser via
 `localStorage`. There is no backend and no shared data between devices.

@@ -35,14 +35,30 @@ const DEFAULT_MODELS = [
   {id:"veostd4k",   name:"Veo 3.1 Standard (4K)",      tier:"audio included",                  usd:0.600, basis:"api"},
 ];
 const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:60, agency:"", round:500, fxAuto:true, fxAt:0};
-const DEFAULT_QUOTE = {client:"", title:"", margin:60, gst:18, items:[
-  {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
-  {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
-]};
-const DEFAULT_PACKS = [
-  {name:"Starter", desc:"4 × 30 s reels / month", modelId:"seedance15", secs:120, labour:20000, price:75000},
-  {name:"Growth",  desc:"8 reels + 2 × 1-min videos / month", modelId:"klingpro", secs:360, labour:50000, price:175000},
-  {name:"Scale",   desc:"20 mixed videos ≈ 16 finished min / month", modelId:"klingpro", secs:960, labour:100000, price:375000},
+/* A document is either a one-off project quote or a monthly retainer.
+   Both share line items and the same cost engine; they differ only in
+   which way the pricing is solved (margin → price, or price → margin). */
+const DEFAULT_DOCS = [
+  {id:"doc-project", type:"project", name:"Diwali campaign", client:"", title:"Diwali campaign — reel set",
+   mode:"margin", margin:60, price:0, gst:18, items:[
+     {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
+     {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
+   ]},
+  {id:"doc-starter", type:"retainer", name:"Starter", client:"", title:"4 × 30 s reels / month",
+   mode:"price", margin:60, price:75000, gst:18, items:[
+     {label:"Instagram reels", modelId:"seedance15", secs:30, qty:4, labour:20000},
+   ]},
+  {id:"doc-growth", type:"retainer", name:"Growth", client:"", title:"8 reels + 2 × 1-min videos / month",
+   mode:"price", margin:60, price:175000, gst:18, items:[
+     {label:"Instagram reels", modelId:"seedance15", secs:30, qty:8, labour:30000},
+     {label:"Brand videos", modelId:"klingpro", secs:60, qty:2, labour:20000},
+   ]},
+  {id:"doc-scale", type:"retainer", name:"Scale", client:"", title:"20 mixed videos ≈ 14 finished min / month",
+   mode:"price", margin:60, price:375000, gst:18, items:[
+     {label:"Social reels", modelId:"seedance15", secs:30, qty:12, labour:40000},
+     {label:"Brand videos", modelId:"klingpro", secs:60, qty:6, labour:40000},
+     {label:"Hero film", modelId:"veofast", secs:120, qty:1, labour:20000},
+   ]},
 ];
 const BASIS = {api:["api","API"], sub:["sub","Sub"], est:["est","3rd-party"]};
 
@@ -75,17 +91,43 @@ const store = {
       return parsed;
     }catch(e){ return structuredClone(fb); }
   },
+  raw(k){ try{ const v = localStorage.getItem("hisaab:"+k); return v ? JSON.parse(v) : null; }catch(e){ return null; } },
   set(k, v){ try{ localStorage.setItem("hisaab:"+k, JSON.stringify(v)); }catch(e){} },
   wipe(){ Object.keys(localStorage).filter(k=>k.startsWith("hisaab:")).forEach(k=>localStorage.removeItem(k)); }
 };
 let S      = store.get("settings", DEFAULT_SETTINGS);
 let MODELS = store.get("models",   DEFAULT_MODELS);
-let QUOTE  = store.get("quote",    DEFAULT_QUOTE);
-let PACKS  = store.get("packs",    DEFAULT_PACKS);
+let DOCS   = store.get("docs", []);
+let activeId = store.get("activeDoc", "");
+
+/* Migrate the old separate quote + packages storage into one doc list. */
+if(!DOCS.length){
+  const oldQ = store.raw("quote"), oldP = store.raw("packs");
+  if(oldQ || oldP){
+    DOCS = [];
+    if(oldQ) DOCS.push({
+      id:"doc-"+Math.random().toString(36).slice(2,8), type:"project",
+      name: oldQ.title || oldQ.client || "Project quote", client: oldQ.client || "", title: oldQ.title || "",
+      mode:"margin", margin: oldQ.margin ?? 60, price:0, gst: oldQ.gst ?? 18, items: oldQ.items || []
+    });
+    (oldP || []).forEach(p => DOCS.push({
+      id:"doc-"+Math.random().toString(36).slice(2,8), type:"retainer",
+      name: p.name || "Retainer", client:"", title: p.desc || "",
+      mode:"price", margin:60, price: p.price || 0, gst:18,
+      items:[{label: p.desc || p.name || "Monthly deliverables", modelId: p.modelId,
+              secs: p.secs || 60, qty:1, labour: p.labour || 0}]
+    }));
+  } else {
+    DOCS = structuredClone(DEFAULT_DOCS);
+  }
+}
+if(!DOCS.some(d => d.id === activeId)) activeId = DOCS[0] ? DOCS[0].id : "";
+
 const saveAll = () => {
-  store.set("settings",S); store.set("models",MODELS); store.set("quote",QUOTE);
-  store.set("packs",PACKS); store.set("modelsVersion", RATECARD_VERSION);
+  store.set("settings",S); store.set("models",MODELS); store.set("docs",DOCS);
+  store.set("activeDoc",activeId); store.set("modelsVersion", RATECARD_VERSION);
 };
+const activeDoc = () => DOCS.find(d => d.id === activeId) || DOCS[0];
 
 /* Ship new researched prices: replace the built-in rows with the current
    defaults, keep models the user added, leave everything else alone. */
@@ -190,10 +232,10 @@ $("sFxAuto").addEventListener("change", ()=>{
   if(S.fxAuto) refreshFx(true);
 });
 $("sWipe").addEventListener("click", ()=>{
-  if(!confirm("Erase all saved data (settings, rate card, quote, packages) and restore July 2026 defaults?")) return;
+  if(!confirm("Erase all saved data (settings, rate card, quotes and retainers) and restore July 2026 defaults?")) return;
   store.wipe();
   S = structuredClone(DEFAULT_SETTINGS); MODELS = structuredClone(DEFAULT_MODELS);
-  QUOTE = structuredClone(DEFAULT_QUOTE); PACKS = structuredClone(DEFAULT_PACKS);
+  DOCS = structuredClone(DEFAULT_DOCS); activeId = DOCS[0].id;
   syncSettingsForm(); renderAll(); refreshFx(true);
 });
 
@@ -264,14 +306,85 @@ document.querySelectorAll("#cChips .chip").forEach(c=>{
   $(id).addEventListener("input", runCalc); $(id).addEventListener("change", runCalc);
 });
 
-/* ── quote ────────────────────────────────────────────────── */
+/* ── documents: project quotes + monthly retainers ────────── */
 function itemAI(it){ const m = modelById(it.modelId); return rateInr(m) * S.attempts * it.secs * it.qty; }
+function docTotals(d){
+  const ai = d.items.reduce((a,it)=>a+itemAI(it),0);
+  const labour = d.items.reduce((a,it)=>a+(it.labour||0),0);
+  const cost = ai + labour;
+  let price, margin;
+  if(d.mode === "price"){
+    price = Math.max(0, d.price||0);
+    margin = price > 0 ? (price - cost) / price * 100 : -100;
+  } else {
+    margin = Math.min(95, Math.max(0, d.margin||0));
+    price = cost / (1 - margin/100);
+  }
+  const gst = price * (d.gst||0)/100;
+  return {ai, labour, cost, price, margin, gst, total:price+gst};
+}
+const perMonth = d => d.type === "retainer" ? " / month" : "";
+
+/* the bar doubles as the document picker and the retainer menu */
+function renderDocBar(){
+  const bar = $("docBar"); bar.innerHTML = "";
+  DOCS.forEach(d=>{
+    const t = docTotals(d);
+    const mClass = t.margin >= 50 ? "marg-ok" : t.margin >= 30 ? "marg-mid" : "marg-bad";
+    const card = el("button", {class:"doc-card" + (d.id === activeId ? " on" : ""), type:"button"});
+    card.innerHTML =
+      '<span class="doc-type '+d.type+'">'+(d.type === "retainer" ? "Retainer" : "Project")+'</span>'+
+      '<span class="doc-name">'+esc(d.name || "Untitled")+'</span>'+
+      '<span class="doc-price">'+inrRound(t.price)+'<small>'+perMonth(d)+'</small></span>'+
+      '<span class="doc-margin '+mClass+'">'+Math.round(t.margin)+'% margin</span>';
+    card.addEventListener("click", ()=>{ activeId = d.id; saveAll(); renderDocs(); });
+    bar.appendChild(card);
+  });
+  const add = el("div",{class:"doc-add"});
+  add.innerHTML = '<button class="btn small" id="docNewProject">+ Project quote</button>'+
+                  '<button class="btn small" id="docNewRetainer">+ Retainer</button>';
+  bar.appendChild(add);
+  add.querySelector("#docNewProject").addEventListener("click", ()=>newDoc("project"));
+  add.querySelector("#docNewRetainer").addEventListener("click", ()=>newDoc("retainer"));
+}
+function newDoc(type){
+  const d = {
+    id:"doc-"+Math.random().toString(36).slice(2,8), type,
+    name: type === "retainer" ? "New retainer" : "New quote", client:"", title:"",
+    mode: type === "retainer" ? "price" : "margin",
+    margin: S.margin, price: type === "retainer" ? 100000 : 0, gst:18,
+    items:[{label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000}]
+  };
+  DOCS.push(d); activeId = d.id; saveAll(); renderDocs();
+  $("qName").focus();
+}
+$("qDelete").addEventListener("click", ()=>{
+  if(DOCS.length <= 1) return alert("Keep at least one document.");
+  const d = activeDoc();
+  if(!confirm('Delete "'+(d.name||"Untitled")+'"? This cannot be undone.')) return;
+  DOCS = DOCS.filter(x => x.id !== d.id);
+  activeId = DOCS[0].id; saveAll(); renderDocs();
+});
+
 function renderQuoteEditor(){
-  $("qClient").value = QUOTE.client; $("qTitle").value = QUOTE.title;
-  $("qMargin").value = QUOTE.margin; $("qGst").value = String(QUOTE.gst);
+  const d = activeDoc();
+  if(!d) return;
+  $("qHeading").textContent = d.type === "retainer" ? "Retainer details" : "Quote details";
+  $("qName").value = d.name || "";
+  $("qClient").value = d.client || "";
+  $("qTitle").value = d.title || "";
+  $("qGst").value = String(d.gst);
+  $("qMargin").value = Math.round(docTotals(d).margin);
+  $("qPrice").value = Math.round(docTotals(d).price);
+  $("qPriceUnit").textContent = d.type === "retainer" ? "per month, ex-GST" : "ex-GST";
+  $("qModeMargin").checked = d.mode !== "price";
+  $("qModePrice").checked = d.mode === "price";
+  $("qMargin").disabled = d.mode === "price";
+  $("qPrice").disabled = d.mode !== "price";
   $("qAttemptsNote").textContent = " ("+S.attempts+")";
+
   const host = $("qItems"); host.innerHTML = "";
-  QUOTE.items.forEach((it, i)=>{
+  d.items.forEach((it, i)=>{
     const box = el("div",{class:"q-item"});
     box.innerHTML =
       '<div class="q-fields">'+
@@ -294,53 +407,71 @@ function renderQuoteEditor(){
       const p = PRESETS[+e.target.value];
       if(!p) return;
       Object.assign(it, {label:p.label, secs:p.secs, qty:p.qty, labour:p.labour});
-      saveAll(); renderQuoteEditor(); renderQuoteDoc();
+      saveAll(); renderDocs();
     });
     fillModelSelect(box.querySelector('select[data-f="modelId"]'), it.modelId);
     box.querySelectorAll("[data-f]").forEach(inp=>{
       inp.addEventListener("input", ()=>{
         const f = inp.dataset.f;
         it[f] = (f === "label" || f === "modelId") ? inp.value : Math.max(f==="labour"?0:1, parseFloat(inp.value)||0);
-        debounceSave(); renderQuoteDoc();
+        debounceSave(); renderQuoteDoc(); renderDocBar();
         box.querySelector("input[disabled]").value = Math.round(itemAI(it));
+        if(d.mode !== "price") $("qPrice").value = Math.round(docTotals(d).price);
+        else $("qMargin").value = Math.round(docTotals(d).margin);
       });
     });
     box.querySelector(".del-btn").addEventListener("click", ()=>{
-      QUOTE.items.splice(i,1); debounceSave(); renderQuoteEditor(); renderQuoteDoc();
+      if(d.items.length <= 1) return;
+      d.items.splice(i,1); saveAll(); renderDocs();
     });
     host.appendChild(box);
   });
 }
 $("qAdd").addEventListener("click", ()=>{
-  QUOTE.items.push({label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000});
-  debounceSave(); renderQuoteEditor(); renderQuoteDoc();
+  activeDoc().items.push({label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000});
+  saveAll(); renderDocs();
 });
-["qClient","qTitle","qMargin","qGst"].forEach(id=>{
+["qName","qClient","qTitle","qGst","qMargin","qPrice"].forEach(id=>{
   $(id).addEventListener("input", ()=>{
-    QUOTE.client = $("qClient").value; QUOTE.title = $("qTitle").value;
-    QUOTE.margin = Math.min(95, Math.max(0, parseFloat($("qMargin").value)||0));
-    QUOTE.gst = parseFloat($("qGst").value)||0;
-    debounceSave(); renderQuoteDoc();
+    const d = activeDoc();
+    d.name = $("qName").value; d.client = $("qClient").value; d.title = $("qTitle").value;
+    d.gst = parseFloat($("qGst").value)||0;
+    // only the edited field writes price/margin — the other is a rounded
+    // display of a precise stored value and must not be read back
+    if(id === "qPrice") d.price = Math.max(0, parseFloat($("qPrice").value)||0);
+    if(id === "qMargin") d.margin = Math.min(95, Math.max(0, parseFloat($("qMargin").value)||0));
+    debounceSave(); renderQuoteDoc(); renderDocBar();
+    const t = docTotals(d);
+    if(id !== "qMargin") $("qMargin").value = Math.round(t.margin);
+    if(id !== "qPrice")  $("qPrice").value  = Math.round(t.price);
   });
 });
-function quoteTotals(){
-  const ai = QUOTE.items.reduce((a,it)=>a+itemAI(it),0);
-  const labour = QUOTE.items.reduce((a,it)=>a+(it.labour||0),0);
-  const cost = ai + labour;
-  const price = QUOTE.margin >= 100 ? cost : cost / (1 - QUOTE.margin/100);
-  const gst = price * QUOTE.gst/100;
-  return {ai, labour, cost, price, gst, total:price+gst};
-}
+["qModeMargin","qModePrice"].forEach(id=>{
+  $(id).addEventListener("change", ()=>{
+    const d = activeDoc();
+    const t = docTotals(d);
+    // carry the exact figures across so switching mode never moves the price
+    if($("qModePrice").checked){ d.mode = "price"; d.price = t.price; }
+    else { d.mode = "margin"; d.margin = Math.min(95, Math.max(0, t.margin)); }
+    saveAll(); renderDocs();
+  });
+});
+
 function renderQuoteDoc(){
-  const t = quoteTotals();
+  const d = activeDoc();
+  if(!d) return;
+  const t = docTotals(d);
+  const per = perMonth(d);
   $("qdAgency").textContent = S.agency || "Your Studio";
+  $("qdSub").textContent = d.type === "retainer"
+    ? "AI Video Production — Monthly Retainer" : "AI Video Production — Quotation";
   $("qdDate").textContent = new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
   $("qdRef").textContent = "Ref: HSB-" + new Date().toISOString().slice(2,10).replace(/-/g,"");
-  $("qdClient").innerHTML = (QUOTE.client ? "To: <b>"+esc(QUOTE.client)+"</b>" : "To: <b>—</b>") +
-    (QUOTE.title ? " · "+esc(QUOTE.title) : "");
+  $("qdClient").innerHTML = (d.client ? "To: <b>"+esc(d.client)+"</b>" : "To: <b>—</b>") +
+    (d.title ? " · "+esc(d.title) : "");
   const tb = $("qdTable").querySelector("tbody"); tb.innerHTML = "";
   const costTotal = t.cost || 1;
-  QUOTE.items.forEach(it=>{
+  d.items.forEach(it=>{
     const m = modelById(it.modelId);
     const itemCost = itemAI(it) + (it.labour||0);
     const itemPrice = t.price * (itemCost / costTotal);
@@ -351,74 +482,37 @@ function renderQuoteDoc(){
       '<td class="num">'+inrRound(itemPrice)+'</td>'));
   });
   const lines = [
-    ["Subtotal (ex-GST)", inrRound(t.price)],
-    [QUOTE.gst > 0 ? "GST @ "+QUOTE.gst+"% (SAC 998386)" : "GST — zero-rated export (LUT)", inrRound(t.gst)],
+    ["Subtotal (ex-GST)"+per, inrRound(t.price)],
+    [d.gst > 0 ? "GST @ "+d.gst+"% (SAC 998386)" : "GST — zero-rated export (LUT)", inrRound(t.gst)],
   ];
   $("qdTotals").innerHTML = lines.map(l=>'<div class="qd-line"><span>'+l[0]+'</span><span class="a">'+l[1]+'</span></div>').join("") +
-    '<div class="qd-line grand"><span>Total payable</span><span class="a">'+inrRound(t.total)+'</span></div>';
-  $("qdGstNote").textContent = QUOTE.gst > 0 ? "GST 18% under SAC 998386 (video production services)." : "Zero-rated export of services under LUT.";
-  $("qInternal").innerHTML = "<b>Internal:</b> AI cost "+inr(t.ai)+" + labour "+inr(t.labour)+" = cost "+inr(t.cost)+
-    " · gross profit "+inr(t.price - t.cost)+" ("+QUOTE.margin+"% margin) · not shown when printed.";
+    '<div class="qd-line grand"><span>Total payable'+per+'</span><span class="a">'+inrRound(t.total)+'</span></div>';
+  $("qdNote").textContent = d.type === "retainer"
+    ? "Billed monthly in advance. Includes 2 revision rounds per deliverable. Minimum 3-month term; 30 days' notice to cancel. "
+    : "Includes 2 revision rounds. Additional re-briefs billed separately. Validity 30 days. ";
+  $("qdGstNote").textContent = d.gst > 0
+    ? "GST "+d.gst+"% under SAC 998386 (video production services)."
+    : "Zero-rated export of services under LUT.";
+  $("qInternal").innerHTML = "<b>Internal:</b> AI cost "+inr(t.ai)+" + labour "+inr(t.labour)+" = cost "+inr(t.cost)+per+
+    " · gross profit "+inr(t.price - t.cost)+" ("+Math.round(t.margin)+"% margin) · not shown when printed.";
 }
+function renderDocs(){ renderDocBar(); renderQuoteEditor(); renderQuoteDoc(); }
+
 $("qPrint").addEventListener("click", ()=>window.print());
 $("qCopy").addEventListener("click", async ()=>{
-  const t = quoteTotals();
+  const d = activeDoc(), t = docTotals(d), per = perMonth(d);
   const lines = [
-    (S.agency||"Your Studio")+" — AI Video Production Quote",
-    QUOTE.client ? "Client: "+QUOTE.client : "", QUOTE.title ? "Project: "+QUOTE.title : "", "",
-    ...QUOTE.items.map(it=>"• "+(it.label||"Deliverable")+" — "+it.qty+" × "+fmtLen(it.secs)+" ("+modelById(it.modelId).name+")"),
-    "", "Subtotal (ex-GST): "+inrRound(t.price),
-    QUOTE.gst>0 ? "GST @"+QUOTE.gst+"%: "+inrRound(t.gst) : "GST: zero-rated (export)",
-    "Total payable: "+inrRound(t.total),
-  ].filter(l=>l!==null);
+    (S.agency||"Your Studio")+" — "+(d.type === "retainer" ? "Monthly Retainer" : "AI Video Production Quote"),
+    d.client ? "Client: "+d.client : "", d.title ? "Scope: "+d.title : "", "",
+    ...d.items.map(it=>"• "+(it.label||"Deliverable")+" — "+it.qty+" × "+fmtLen(it.secs)+" ("+modelById(it.modelId).name+")"),
+    "", "Subtotal (ex-GST)"+per+": "+inrRound(t.price),
+    d.gst>0 ? "GST @"+d.gst+"%: "+inrRound(t.gst) : "GST: zero-rated (export)",
+    "Total payable"+per+": "+inrRound(t.total),
+  ].filter(Boolean);
   try{ await navigator.clipboard.writeText(lines.join("\n")); $("qCopy").textContent = "Copied ✓"; }
   catch(e){ $("qCopy").textContent = "Copy failed"; }
   setTimeout(()=>$("qCopy").textContent = "Copy summary", 1600);
 });
-
-/* ── packages ─────────────────────────────────────────────── */
-function renderPacks(){
-  const host = $("packs"); host.innerHTML = "";
-  PACKS.forEach((p,i)=>{
-    const ai = rateInr(modelById(p.modelId)) * S.attempts * p.secs;
-    const cost = ai + (p.labour||0);
-    const margin = p.price > 0 ? (p.price - cost) / p.price * 100 : -100;
-    const mClass = margin >= 50 ? "marg-ok" : margin >= 30 ? "marg-mid" : "marg-bad";
-    const box = el("div",{class:"pack panel"});
-    box.innerHTML =
-      '<div class="p-name"><input type="text" data-f="name" value="'+esc(p.name)+'" aria-label="Package name"></div>'+
-      '<button class="del-btn p-del" title="Remove package" aria-label="Remove package">✕</button>'+
-      '<label>What’s included</label><input type="text" data-f="desc" value="'+esc(p.desc)+'">'+
-      '<label>Model</label><select data-f="modelId"></select>'+
-      '<div class="row2">'+
-        '<div><label>Finished sec / month</label><input type="number" data-f="secs" value="'+p.secs+'" min="1" step="1"></div>'+
-        '<div><label>Labour ₹ / month</label><input type="number" data-f="labour" value="'+p.labour+'" min="0" step="1000"></div>'+
-      '</div>'+
-      '<label>Monthly price ₹ (ex-GST)</label><input type="number" data-f="price" value="'+p.price+'" min="0" step="1000">'+
-      '<div class="p-figures">'+
-        '<div class="p-line"><span>AI generation ('+S.attempts+' attempts)</span><span class="a">'+inr(ai)+'</span></div>'+
-        '<div class="p-line"><span>Total cost</span><span class="a">'+inr(cost)+'</span></div>'+
-        '<div class="p-line big"><span>Gross margin</span><span class="a '+mClass+'">'+Math.round(margin)+'%</span></div>'+
-      '</div>';
-    fillModelSelect(box.querySelector('select[data-f="modelId"]'), p.modelId);
-    box.querySelectorAll("[data-f]").forEach(inp=>{
-      inp.addEventListener("input", ()=>{
-        const f = inp.dataset.f;
-        p[f] = (f==="name"||f==="desc"||f==="modelId") ? inp.value : Math.max(0, parseFloat(inp.value)||0);
-        debounceSave(); renderPacks();
-        const again = host.children[i]?.querySelector('[data-f="'+f+'"]');
-        if(again && (f==="name"||f==="desc")){ again.focus(); const v = again.value; again.setSelectionRange?.(v.length, v.length); }
-      });
-    });
-    box.querySelector(".p-del").addEventListener("click", ()=>{ PACKS.splice(i,1); debounceSave(); renderPacks(); });
-    host.appendChild(box);
-  });
-}
-$("pAdd").addEventListener("click", ()=>{
-  PACKS.push({name:"Custom", desc:"Describe deliverables", modelId:calcState.modelId, secs:120, labour:20000, price:80000});
-  debounceSave(); renderPacks();
-});
-$("pReset").addEventListener("click", ()=>{ PACKS = structuredClone(DEFAULT_PACKS); debounceSave(); renderPacks(); });
 
 /* ── model table: rate card + live costs in one ───────────── */
 let addingModel = false;
@@ -487,7 +581,7 @@ function renderCmpTable(main, secs, qty, attempts){
 $("mAdd").addEventListener("click", ()=>{ addingModel = true; runCalc(); });
 /* ── boot ─────────────────────────────────────────────────── */
 function renderAll(){
-  renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks();
+  renderRibbon(); renderCalc(); renderDocs();
 }
 renderAll();
 if(ratecardUpdated){                           // new researched prices arrived
