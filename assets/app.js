@@ -456,7 +456,7 @@ function renderModelsTable(){
     tr.querySelector("#naName").focus();
   }
 
-  MODELS.forEach((m,i)=>{
+  MODELS.forEach(m=>{
     const t = BASIS[m.basis] || BASIS.est;
     const tr = el("tr");
     tr.innerHTML =
@@ -465,12 +465,7 @@ function renderModelsTable(){
       '<td class="num">$'+m.usd.toFixed(3)+'</td>'+
       '<td class="num">₹'+nf2.format(rateInr(m))+'</td>'+
       '<td><span class="tag '+t[0]+'">'+t[1]+'</span>'+(m.custom?' <span class="tag est">added</span>':'')+'</td>'+
-      '<td><button class="del-btn" title="'+(m.custom?"Remove this model":"Hide this model — it returns with the next price update")+
-        '" aria-label="Remove model">✕</button></td>';
-    tr.querySelector(".del-btn").addEventListener("click", ()=>{
-      if(MODELS.length <= 1) return;
-      MODELS.splice(i,1); saveAll(); renderAll();
-    });
+      '<td></td>';
     tb.appendChild(tr);
   });
 }
