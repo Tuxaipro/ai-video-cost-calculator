@@ -246,18 +246,14 @@ function renderQuoteEditor(){
   QUOTE.items.forEach((it, i)=>{
     const box = el("div",{class:"q-item"});
     box.innerHTML =
-      '<div class="row-top">'+
-        '<div><label>Deliverable</label><input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel"></div>'+
+      '<div class="q-fields">'+
+        '<div class="wide"><label>Deliverable</label><input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel"></div>'+
+        '<div class="wide"><label>Model</label><select data-f="modelId"></select></div>'+
+        '<div class="narrow"><label>Sec</label><input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1"></div>'+
+        '<div class="narrow"><label>Qty</label><input type="number" data-f="qty" value="'+it.qty+'" min="1" step="1"></div>'+
+        '<div><label>Labour ₹</label><input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500"></div>'+
+        '<div><label>AI cost</label><input type="number" value="'+Math.round(itemAI(it))+'" disabled></div>'+
         '<button class="del-btn" title="Remove item" aria-label="Remove item">✕</button>'+
-      '</div>'+
-      '<div class="row-mid">'+
-        '<div><label>Model</label><select data-f="modelId"></select></div>'+
-        '<div><label>Length (s)</label><input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1"></div>'+
-        '<div><label>Qty</label><input type="number" data-f="qty" value="'+it.qty+'" min="1" step="1"></div>'+
-      '</div>'+
-      '<div class="row-bot">'+
-        '<div><label>Labour ₹ / line</label><input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500"></div>'+
-        '<div><label>AI cost (auto)</label><input type="number" value="'+Math.round(itemAI(it))+'" disabled></div>'+
       '</div>';
     fillModelSelect(box.querySelector('select[data-f="modelId"]'), it.modelId);
     box.querySelectorAll("[data-f]").forEach(inp=>{
