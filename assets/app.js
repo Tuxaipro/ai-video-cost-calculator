@@ -1,0 +1,404 @@
+/* Hisaab · AI Video Cost Studio — app logic
+   All state persists in localStorage. Defaults = July 2026 research prices. */
+(() => {
+"use strict";
+
+/* ── defaults ─────────────────────────────────────────────── */
+const DEFAULT_MODELS = [
+  {id:"seedance15", name:"Seedance 1.5 Pro",           tier:"1080p · audio + lip-sync",        usd:0.023, basis:"est"},
+  {id:"wan26",      name:"Wan 2.6",                    tier:"1080p · audio",                   usd:0.040, basis:"est"},
+  {id:"pika720",    name:"Pika 2.5 (720p)",            tier:"no audio · no API",               usd:0.046, basis:"sub"},
+  {id:"veolite",    name:"Veo 3.1 Lite (720p)",        tier:"audio included",                  usd:0.050, basis:"api"},
+  {id:"gen4turbo",  name:"Runway Gen-4 Turbo (720p)",  tier:"no audio",                        usd:0.050, basis:"api"},
+  {id:"viduq3t",    name:"Vidu Q3 Turbo (720p)",       tier:"audio separate",                  usd:0.050, basis:"api"},
+  {id:"ray720",     name:"Luma Ray3.2 (720p)",         tier:"audio layered",                   usd:0.060, basis:"api"},
+  {id:"hunyuan",    name:"Hunyuan Video 1.5 (480p)",   tier:"no audio · open weights",         usd:0.075, basis:"est"},
+  {id:"hailuo",     name:"Hailuo 2.3 (1080p)",         tier:"no audio · 6 s clips",            usd:0.080, basis:"est"},
+  {id:"kling",      name:"Kling 3.0 Standard (720p)",  tier:"native 4K available",             usd:0.084, basis:"api"},
+  {id:"pika1080",   name:"Pika 2.5 (1080p)",           tier:"no audio · no API",               usd:0.091, basis:"sub"},
+  {id:"veofast",    name:"Veo 3.1 Fast (720p)",        tier:"audio · $0.12 @1080p",            usd:0.100, basis:"api"},
+  {id:"sora2",      name:"Sora 2 (720p)",              tier:"audio included",                  usd:0.100, basis:"api", dead:true},
+  {id:"wan27",      name:"Wan 2.7 (1080p)",            tier:"audio included",                  usd:0.100, basis:"est"},
+  {id:"gen45",      name:"Runway Gen-4.5",             tier:"audio · best physics",            usd:0.120, basis:"api"},
+  {id:"viduq3p",    name:"Vidu Q3 Pro (1080p)",        tier:"character consistency",           usd:0.120, basis:"api"},
+  {id:"klingpro",   name:"Kling 3.0 Pro + audio",      tier:"native audio",                    usd:0.140, basis:"api"},
+  {id:"seedancecn", name:"Seedance 2.0 (official CN)", tier:"~¥1/sec Volcano Engine",          usd:0.140, basis:"api"},
+  {id:"ray1080",    name:"Luma Ray3.2 (1080p)",        tier:"HDR available",                   usd:0.240, basis:"api"},
+  {id:"sora2pro",   name:"Sora 2 Pro (720p)",          tier:"$0.70 @1080p",                    usd:0.300, basis:"api", dead:true},
+  {id:"seedance20", name:"Seedance 2.0 (720p, fal)",   tier:"audio · $0.68 @1080p",            usd:0.300, basis:"est"},
+  {id:"veostd",     name:"Veo 3.1 Standard (1080p)",   tier:"audio included",                  usd:0.400, basis:"api"},
+  {id:"veostd4k",   name:"Veo 3.1 Standard (4K)",      tier:"audio included",                  usd:0.600, basis:"api"},
+];
+const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:60, agency:"", round:500, theme:"auto"};
+const DEFAULT_QUOTE = {client:"", title:"", margin:60, gst:18, items:[
+  {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
+  {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
+]};
+const DEFAULT_PACKS = [
+  {name:"Starter", desc:"4 × 30 s reels / month", modelId:"seedance15", secs:120, labour:20000, price:75000},
+  {name:"Growth",  desc:"8 reels + 2 × 1-min videos / month", modelId:"klingpro", secs:360, labour:50000, price:175000},
+  {name:"Scale",   desc:"20 mixed videos ≈ 16 finished min / month", modelId:"klingpro", secs:960, labour:100000, price:375000},
+];
+const BASIS = {api:["api","API"], sub:["sub","Sub"], est:["est","3rd-party"]};
+
+/* ── storage ──────────────────────────────────────────────── */
+const store = {
+  get(k, fb){ try{ const v = localStorage.getItem("hisaab:"+k); return v ? JSON.parse(v) : structuredClone(fb); }catch(e){ return structuredClone(fb); } },
+  set(k, v){ try{ localStorage.setItem("hisaab:"+k, JSON.stringify(v)); }catch(e){} },
+  wipe(){ Object.keys(localStorage).filter(k=>k.startsWith("hisaab:")).forEach(k=>localStorage.removeItem(k)); }
+};
+let S      = store.get("settings", DEFAULT_SETTINGS);
+let MODELS = store.get("models",   DEFAULT_MODELS);
+let QUOTE  = store.get("quote",    DEFAULT_QUOTE);
+let PACKS  = store.get("packs",    DEFAULT_PACKS);
+const saveAll = () => { store.set("settings",S); store.set("models",MODELS); store.set("quote",QUOTE); store.set("packs",PACKS); };
+
+/* ── helpers ──────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const el = (tag, attrs={}, html="") => { const n = document.createElement(tag); Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v)); n.innerHTML = html; return n; };
+const nfInr = new Intl.NumberFormat("en-IN",{maximumFractionDigits:0});
+const nf2   = new Intl.NumberFormat("en-IN",{minimumFractionDigits:2, maximumFractionDigits:2});
+const inr   = v => "₹" + nfInr.format(Math.round(v));
+const inrRound = v => "₹" + nfInr.format(Math.round(v / (S.round||1)) * (S.round||1));
+const modelById = id => MODELS.find(m=>m.id===id) || MODELS[0];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmtLen = secs => secs % 60 === 0 && secs >= 60 ? (secs/60)+" min" : secs+" s";
+const rateInr = m => m.usd * S.fx;                       // ₹ per generated second
+const effRate = m => rateInr(m) * S.attempts;            // ₹ per approved second at default attempts
+const debounceSave = (()=>{ let t; return ()=>{ clearTimeout(t); t = setTimeout(saveAll, 250); }; })();
+
+/* ── theme ────────────────────────────────────────────────── */
+function applyTheme(){
+  const t = S.theme === "auto"
+    ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : S.theme;
+  document.documentElement.setAttribute("data-theme", t);
+}
+$("themeBtn").addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  S.theme = cur === "dark" ? "light" : "dark";
+  applyTheme(); debounceSave();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{ if(S.theme==="auto") applyTheme(); });
+
+/* ── tabs ─────────────────────────────────────────────────── */
+document.querySelectorAll(".tab[data-tab]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab[data-tab]").forEach(x=>{ x.classList.remove("on"); x.setAttribute("aria-selected","false"); });
+    document.querySelectorAll(".tabpane").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); b.setAttribute("aria-selected","true");
+    $("tab-"+b.dataset.tab).classList.add("on");
+  });
+});
+
+/* ── settings drawer ──────────────────────────────────────── */
+const openDrawer = v => { $("drawer").hidden = !v; $("drawerScrim").hidden = !v; };
+$("settingsBtn").addEventListener("click", ()=>{ syncSettingsForm(); openDrawer(true); });
+$("drawerClose").addEventListener("click", ()=>openDrawer(false));
+$("drawerScrim").addEventListener("click", ()=>openDrawer(false));
+function syncSettingsForm(){
+  $("sAgency").value = S.agency; $("sFx").value = S.fx; $("sAttempts").value = S.attempts;
+  $("sMargin").value = S.margin; $("sRound").value = String(S.round);
+}
+["sAgency","sFx","sAttempts","sMargin","sRound"].forEach(id=>{
+  $(id).addEventListener("input", ()=>{
+    S.agency = $("sAgency").value.trim();
+    S.fx = Math.max(1, parseFloat($("sFx").value) || 96.60);
+    S.attempts = Math.max(1, parseInt($("sAttempts").value) || 8);
+    S.margin = Math.min(95, Math.max(0, parseFloat($("sMargin").value) || 0));
+    S.round = parseInt($("sRound").value) || 1;
+    debounceSave(); renderAll();
+  });
+});
+$("sWipe").addEventListener("click", ()=>{
+  if(!confirm("Erase all saved data (settings, rate card, quote, packages) and restore July 2026 defaults?")) return;
+  store.wipe();
+  S = structuredClone(DEFAULT_SETTINGS); MODELS = structuredClone(DEFAULT_MODELS);
+  QUOTE = structuredClone(DEFAULT_QUOTE); PACKS = structuredClone(DEFAULT_PACKS);
+  applyTheme(); syncSettingsForm(); renderAll();
+});
+
+/* ── ribbon ───────────────────────────────────────────────── */
+function renderRibbon(){
+  $("fxRibbon").innerHTML =
+    "Rate card researched <b>25 Jul 2026</b> · exchange <b>₹" + nf2.format(S.fx) + "/USD</b> · default <b>" +
+    S.attempts + " attempts</b> per approved video · " + MODELS.length + " models loaded" +
+    (S.agency ? " · " + esc(S.agency) : "");
+}
+
+/* ── calculator ───────────────────────────────────────────── */
+const calcState = {modelId:"klingpro", draftId:"seedance15"};
+function fillModelSelect(sel, chosenId){
+  sel.innerHTML = "";
+  MODELS.forEach(m=>{
+    const o = el("option",{value:m.id});
+    o.textContent = m.name + " — $" + m.usd.toFixed(3) + "/s" + (m.dead ? " ⚠" : "");
+    if(m.id === chosenId) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+function calcSecs(){
+  const v = parseFloat($("cDur").value) || 0;
+  return Math.max(0, v * parseFloat($("cDurUnit").value));
+}
+function renderCalc(){
+  fillModelSelect($("cModel"), calcState.modelId);
+  fillModelSelect($("cDraftModel"), calcState.draftId);
+  $("cAttempts").value = S.attempts;
+  runCalc();
+}
+function runCalc(){
+  const main = modelById($("cModel").value || calcState.modelId);
+  const draft = modelById($("cDraftModel").value || calcState.draftId);
+  calcState.modelId = main.id; calcState.draftId = draft.id;
+  const secs = calcSecs();
+  const qty = Math.max(1, parseInt($("cQty").value) || 1);
+  const attempts = Math.max(1, parseInt($("cAttempts").value) || 1);
+  if(attempts !== S.attempts){ S.attempts = attempts; debounceSave(); renderRibbon(); $("qAttemptsNote").textContent = " ("+S.attempts+")"; }
+  const stackOn = $("cStackOn").checked;
+  $("cStackBox").hidden = !stackOn;
+  let draftN = Math.min(Math.max(0, parseInt($("cDraftN").value) || 0), attempts - 1);
+  const finalN = attempts - draftN;
+  $("cFinalN").value = finalN;
+
+  const one = rateInr(main) * secs * qty;
+  const retry = (stackOn ? (rateInr(draft)*draftN + rateInr(main)*finalN) : rateInr(main)*attempts) * secs * qty;
+  const perSec = secs > 0 ? retry / (secs*qty) : 0;
+
+  $("rOne").textContent = inr(one);
+  $("rOneS").textContent = "₹" + nf2.format(rateInr(main)) + "/sec · " + (BASIS[main.basis]||BASIS.est)[1] +
+    (qty > 1 ? " · " + qty + " videos" : "");
+  $("rRetry").textContent = inr(retry);
+  $("rRetryS").textContent = stackOn
+    ? draftN + "× " + draft.name.replace(/\s*\(.*/,"") + " + " + finalN + "× " + main.name.replace(/\s*\(.*/,"")
+    : attempts + " attempts on " + main.name.replace(/\s*\(.*/,"");
+  $("rPerSec").textContent = "₹" + nf2.format(perSec);
+  $("cModelHint").textContent = main.tier;
+  $("rDead").hidden = !(main.dead || (stackOn && draft.dead));
+
+  // comparison
+  const tb = $("cmpTable").querySelector("tbody"); tb.innerHTML = "";
+  [...MODELS].sort((a,b)=>a.usd-b.usd).forEach(m=>{
+    const r = rateInr(m);
+    const tr = el("tr", m===main ? {class:"sel"} : {});
+    const t = BASIS[m.basis] || BASIS.est;
+    tr.innerHTML =
+      '<td class="model">'+esc(m.name)+(m.dead?' <span class="tag dead">Sep ’26</span>':'')+'</td>'+
+      '<td><span class="tag '+t[0]+'">'+t[1]+'</span></td>'+
+      '<td class="num">₹'+nf2.format(r)+'</td>'+
+      '<td class="num">'+inr(r*secs*qty)+'</td>'+
+      '<td class="num">'+inr(r*secs*qty*attempts)+'</td>';
+    tr.addEventListener("click", ()=>{ $("cModel").value = m.id; runCalc(); });
+    tb.appendChild(tr);
+  });
+  document.querySelectorAll("#cChips .chip").forEach(c=>c.classList.toggle("on", +c.dataset.s === secs));
+}
+document.querySelectorAll("#cChips .chip").forEach(c=>{
+  c.addEventListener("click", ()=>{
+    const s = +c.dataset.s;
+    if(s % 60 === 0 && s >= 60){ $("cDur").value = s/60; $("cDurUnit").value = "60"; }
+    else { $("cDur").value = s; $("cDurUnit").value = "1"; }
+    runCalc();
+  });
+});
+["cModel","cDur","cDurUnit","cAttempts","cQty","cStackOn","cDraftModel","cDraftN"].forEach(id=>{
+  $(id).addEventListener("input", runCalc); $(id).addEventListener("change", runCalc);
+});
+
+/* ── quote ────────────────────────────────────────────────── */
+function itemAI(it){ const m = modelById(it.modelId); return rateInr(m) * S.attempts * it.secs * it.qty; }
+function renderQuoteEditor(){
+  $("qClient").value = QUOTE.client; $("qTitle").value = QUOTE.title;
+  $("qMargin").value = QUOTE.margin; $("qGst").value = String(QUOTE.gst);
+  $("qAttemptsNote").textContent = " ("+S.attempts+")";
+  const host = $("qItems"); host.innerHTML = "";
+  QUOTE.items.forEach((it, i)=>{
+    const box = el("div",{class:"q-item"});
+    box.innerHTML =
+      '<div class="row-top">'+
+        '<div><label>Deliverable</label><input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel"></div>'+
+        '<button class="del-btn" title="Remove item" aria-label="Remove item">✕</button>'+
+      '</div>'+
+      '<div class="row-mid">'+
+        '<div><label>Model</label><select data-f="modelId"></select></div>'+
+        '<div><label>Length (sec)</label><input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1"></div>'+
+        '<div><label>Qty</label><input type="number" data-f="qty" value="'+it.qty+'" min="1" step="1"></div>'+
+      '</div>'+
+      '<div class="row-bot">'+
+        '<div><label>Labour ₹ (per item line)</label><input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500"></div>'+
+        '<div><label>AI cost (auto)</label><input type="number" value="'+Math.round(itemAI(it))+'" disabled></div>'+
+      '</div>';
+    fillModelSelect(box.querySelector('select[data-f="modelId"]'), it.modelId);
+    box.querySelectorAll("[data-f]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const f = inp.dataset.f;
+        it[f] = (f === "label" || f === "modelId") ? inp.value : Math.max(f==="labour"?0:1, parseFloat(inp.value)||0);
+        debounceSave(); renderQuoteDoc();
+        box.querySelector("input[disabled]").value = Math.round(itemAI(it));
+      });
+    });
+    box.querySelector(".del-btn").addEventListener("click", ()=>{
+      QUOTE.items.splice(i,1); debounceSave(); renderQuoteEditor(); renderQuoteDoc();
+    });
+    host.appendChild(box);
+  });
+}
+$("qAdd").addEventListener("click", ()=>{
+  QUOTE.items.push({label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000});
+  debounceSave(); renderQuoteEditor(); renderQuoteDoc();
+});
+["qClient","qTitle","qMargin","qGst"].forEach(id=>{
+  $(id).addEventListener("input", ()=>{
+    QUOTE.client = $("qClient").value; QUOTE.title = $("qTitle").value;
+    QUOTE.margin = Math.min(95, Math.max(0, parseFloat($("qMargin").value)||0));
+    QUOTE.gst = parseFloat($("qGst").value)||0;
+    debounceSave(); renderQuoteDoc();
+  });
+});
+function quoteTotals(){
+  const ai = QUOTE.items.reduce((a,it)=>a+itemAI(it),0);
+  const labour = QUOTE.items.reduce((a,it)=>a+(it.labour||0),0);
+  const cost = ai + labour;
+  const price = QUOTE.margin >= 100 ? cost : cost / (1 - QUOTE.margin/100);
+  const gst = price * QUOTE.gst/100;
+  return {ai, labour, cost, price, gst, total:price+gst};
+}
+function renderQuoteDoc(){
+  const t = quoteTotals();
+  $("qdAgency").textContent = S.agency || "Your Studio";
+  $("qdDate").textContent = new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+  $("qdRef").textContent = "Ref: HSB-" + new Date().toISOString().slice(2,10).replace(/-/g,"");
+  $("qdClient").innerHTML = (QUOTE.client ? "To: <b>"+esc(QUOTE.client)+"</b>" : "To: <b>—</b>") +
+    (QUOTE.title ? " · "+esc(QUOTE.title) : "");
+  const tb = $("qdTable").querySelector("tbody"); tb.innerHTML = "";
+  const costTotal = t.cost || 1;
+  QUOTE.items.forEach(it=>{
+    const m = modelById(it.modelId);
+    const itemCost = itemAI(it) + (it.labour||0);
+    const itemPrice = t.price * (itemCost / costTotal);
+    tb.appendChild(el("tr",{},
+      '<td><div class="d-label">'+esc(it.label||"Deliverable")+'</div><div class="d-sub">AI generation · '+esc(m.name)+'</div></td>'+
+      '<td class="num">'+it.qty+'</td>'+
+      '<td class="num">'+fmtLen(it.secs)+'</td>'+
+      '<td class="num">'+inrRound(itemPrice)+'</td>'));
+  });
+  const lines = [
+    ["Subtotal (ex-GST)", inrRound(t.price)],
+    [QUOTE.gst > 0 ? "GST @ "+QUOTE.gst+"% (SAC 998386)" : "GST — zero-rated export (LUT)", inrRound(t.gst)],
+  ];
+  $("qdTotals").innerHTML = lines.map(l=>'<div class="qd-line"><span>'+l[0]+'</span><span class="a">'+l[1]+'</span></div>').join("") +
+    '<div class="qd-line grand"><span>Total payable</span><span class="a">'+inrRound(t.total)+'</span></div>';
+  $("qdGstNote").textContent = QUOTE.gst > 0 ? "GST 18% under SAC 998386 (video production services)." : "Zero-rated export of services under LUT.";
+  $("qInternal").innerHTML = "<b>Internal:</b> AI cost "+inr(t.ai)+" + labour "+inr(t.labour)+" = cost "+inr(t.cost)+
+    " · gross profit "+inr(t.price - t.cost)+" ("+QUOTE.margin+"% margin) · not shown when printed.";
+}
+$("qPrint").addEventListener("click", ()=>window.print());
+$("qCopy").addEventListener("click", async ()=>{
+  const t = quoteTotals();
+  const lines = [
+    (S.agency||"Your Studio")+" — AI Video Production Quote",
+    QUOTE.client ? "Client: "+QUOTE.client : "", QUOTE.title ? "Project: "+QUOTE.title : "", "",
+    ...QUOTE.items.map(it=>"• "+(it.label||"Deliverable")+" — "+it.qty+" × "+fmtLen(it.secs)+" ("+modelById(it.modelId).name+")"),
+    "", "Subtotal (ex-GST): "+inrRound(t.price),
+    QUOTE.gst>0 ? "GST @"+QUOTE.gst+"%: "+inrRound(t.gst) : "GST: zero-rated (export)",
+    "Total payable: "+inrRound(t.total),
+  ].filter(l=>l!==null);
+  try{ await navigator.clipboard.writeText(lines.join("\n")); $("qCopy").textContent = "Copied ✓"; }
+  catch(e){ $("qCopy").textContent = "Copy failed"; }
+  setTimeout(()=>$("qCopy").textContent = "Copy summary", 1600);
+});
+
+/* ── packages ─────────────────────────────────────────────── */
+function renderPacks(){
+  const host = $("packs"); host.innerHTML = "";
+  PACKS.forEach((p,i)=>{
+    const ai = rateInr(modelById(p.modelId)) * S.attempts * p.secs;
+    const cost = ai + (p.labour||0);
+    const margin = p.price > 0 ? (p.price - cost) / p.price * 100 : -100;
+    const mClass = margin >= 50 ? "marg-ok" : margin >= 30 ? "marg-mid" : "marg-bad";
+    const box = el("div",{class:"pack panel"});
+    box.innerHTML =
+      '<div class="p-name"><input type="text" data-f="name" value="'+esc(p.name)+'" aria-label="Package name"></div>'+
+      '<button class="del-btn p-del" title="Remove package" aria-label="Remove package">✕</button>'+
+      '<label>What’s included</label><input type="text" data-f="desc" value="'+esc(p.desc)+'">'+
+      '<label>Model</label><select data-f="modelId"></select>'+
+      '<div class="row2">'+
+        '<div><label>Finished sec / month</label><input type="number" data-f="secs" value="'+p.secs+'" min="1" step="1"></div>'+
+        '<div><label>Labour ₹ / month</label><input type="number" data-f="labour" value="'+p.labour+'" min="0" step="1000"></div>'+
+      '</div>'+
+      '<label>Monthly price ₹ (ex-GST)</label><input type="number" data-f="price" value="'+p.price+'" min="0" step="1000">'+
+      '<div class="p-figures">'+
+        '<div class="p-line"><span>AI generation ('+S.attempts+' attempts)</span><span class="a">'+inr(ai)+'</span></div>'+
+        '<div class="p-line"><span>Total cost</span><span class="a">'+inr(cost)+'</span></div>'+
+        '<div class="p-line big"><span>Gross margin</span><span class="a '+mClass+'">'+Math.round(margin)+'%</span></div>'+
+      '</div>';
+    fillModelSelect(box.querySelector('select[data-f="modelId"]'), p.modelId);
+    box.querySelectorAll("[data-f]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const f = inp.dataset.f;
+        p[f] = (f==="name"||f==="desc"||f==="modelId") ? inp.value : Math.max(0, parseFloat(inp.value)||0);
+        debounceSave(); renderPacks();
+        const again = host.children[i]?.querySelector('[data-f="'+f+'"]');
+        if(again && (f==="name"||f==="desc")){ again.focus(); const v = again.value; again.setSelectionRange?.(v.length, v.length); }
+      });
+    });
+    box.querySelector(".p-del").addEventListener("click", ()=>{ PACKS.splice(i,1); debounceSave(); renderPacks(); });
+    host.appendChild(box);
+  });
+}
+$("pAdd").addEventListener("click", ()=>{
+  PACKS.push({name:"Custom", desc:"Describe deliverables", modelId:calcState.modelId, secs:120, labour:20000, price:80000});
+  debounceSave(); renderPacks();
+});
+$("pReset").addEventListener("click", ()=>{ PACKS = structuredClone(DEFAULT_PACKS); debounceSave(); renderPacks(); });
+
+/* ── rate card editor ─────────────────────────────────────── */
+function renderModelsTable(){
+  const tb = $("mTable").querySelector("tbody"); tb.innerHTML = "";
+  MODELS.forEach((m,i)=>{
+    const tr = el("tr");
+    tr.innerHTML =
+      '<td><input type="text" data-f="name" value="'+esc(m.name)+'" aria-label="Model name">'+(m.dead?' <span class="tag dead">shutdown Sep ’26</span>':'')+'</td>'+
+      '<td><input type="text" data-f="tier" value="'+esc(m.tier)+'" aria-label="Tier notes"></td>'+
+      '<td class="num"><input type="number" data-f="usd" value="'+m.usd+'" min="0" step="0.001" aria-label="USD per second"></td>'+
+      '<td class="num">₹'+nf2.format(rateInr(m))+'</td>'+
+      '<td><select data-f="basis" aria-label="Price basis">'+
+        '<option value="api"'+(m.basis==="api"?" selected":"")+'>Official API</option>'+
+        '<option value="sub"'+(m.basis==="sub"?" selected":"")+'>Subscription equiv.</option>'+
+        '<option value="est"'+(m.basis==="est"?" selected":"")+'>3rd-party / estimate</option>'+
+      '</select></td>'+
+      '<td><button class="del-btn" title="Remove model" aria-label="Remove model">✕</button></td>';
+    tr.querySelectorAll("[data-f]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const f = inp.dataset.f;
+        m[f] = f === "usd" ? Math.max(0, parseFloat(inp.value)||0) : inp.value;
+        debounceSave();
+        tr.children[3].textContent = "₹" + nf2.format(rateInr(m));
+        renderCalcSoft();
+      });
+    });
+    tr.querySelector(".del-btn").addEventListener("click", ()=>{
+      if(MODELS.length <= 1) return alert("Keep at least one model.");
+      MODELS.splice(i,1); debounceSave(); renderAll();
+    });
+    tb.appendChild(tr);
+  });
+}
+$("mAdd").addEventListener("click", ()=>{
+  MODELS.push({id:"custom-"+Math.random().toString(36).slice(2,8), name:"Custom model", tier:"—", usd:0.05, basis:"est"});
+  debounceSave(); renderAll();
+  document.querySelector('.tab[data-tab="models"]').click();
+});
+$("mReset").addEventListener("click", ()=>{
+  if(!confirm("Replace your rate card with the July 2026 research defaults?")) return;
+  MODELS = structuredClone(DEFAULT_MODELS); debounceSave(); renderAll();
+});
+function renderCalcSoft(){ renderRibbon(); runCalc(); renderQuoteDoc(); renderPacks(); }
+
+/* ── boot ─────────────────────────────────────────────────── */
+function renderAll(){
+  renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks(); renderModelsTable();
+}
+applyTheme();
+renderAll();
+})();

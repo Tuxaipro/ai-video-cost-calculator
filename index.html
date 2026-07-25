@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisaab · AI Video Cost Studio</title>
+<meta name="description" content="Interactive INR cost calculator, quote builder and rate card for AI video production — Veo, Kling, Runway, Seedance, Luma and more. Pricing researched July 2026.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top" id="appTop">
+  <div class="brand">
+    <div class="brand-mark">₹</div>
+    <div>
+      <div class="brand-name">Hisaab</div>
+      <div class="brand-sub">AI Video Cost Studio</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab on" data-tab="calculator" role="tab" aria-selected="true">Calculator</button>
+    <button class="tab" data-tab="quote" role="tab" aria-selected="false">Project Quote</button>
+    <button class="tab" data-tab="packages" role="tab" aria-selected="false">Packages</button>
+    <button class="tab" data-tab="models" role="tab" aria-selected="false">Rate Card</button>
+    <a class="tab link" href="ai-video-cost-report.html">Full Report ↗</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<div class="ribbon" id="fxRibbon"></div>
+
+<main class="wrap">
+
+  <!-- ══════════ CALCULATOR ══════════ -->
+  <section class="tabpane on" id="tab-calculator">
+    <div class="grid">
+      <div class="col-inputs">
+        <div class="panel reveal">
+          <h2>Inputs</h2>
+          <label for="cModel">Generation model</label>
+          <select id="cModel"></select>
+          <div class="hint" id="cModelHint"></div>
+
+          <label>Finished video length</label>
+          <div class="row2">
+            <input type="number" id="cDur" value="1" min="0.1" step="any" aria-label="Duration value">
+            <select id="cDurUnit" aria-label="Duration unit">
+              <option value="1">seconds</option>
+              <option value="60" selected>minutes</option>
+            </select>
+          </div>
+          <div class="chips" id="cChips">
+            <button class="chip" data-s="15">15 s</button>
+            <button class="chip" data-s="30">30 s</button>
+            <button class="chip on" data-s="60">1 min</button>
+            <button class="chip" data-s="120">2 min</button>
+            <button class="chip" data-s="300">5 min</button>
+            <button class="chip" data-s="600">10 min</button>
+            <button class="chip" data-s="1800">30 min</button>
+            <button class="chip" data-s="3600">60 min</button>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="cAttempts">Attempts per approval</label>
+              <input type="number" id="cAttempts" min="1" max="50" step="1">
+            </div>
+            <div>
+              <label for="cQty">Number of videos</label>
+              <input type="number" id="cQty" value="1" min="1" step="1">
+            </div>
+          </div>
+
+          <label class="switch"><input type="checkbox" id="cStackOn"><span>Smart stack — draft cheap, finish premium</span></label>
+          <div class="stack-box" id="cStackBox" hidden>
+            <label for="cDraftModel">Draft model</label>
+            <select id="cDraftModel"></select>
+            <div class="row2">
+              <div>
+                <label for="cDraftN">Draft attempts</label>
+                <input type="number" id="cDraftN" value="6" min="0" step="1">
+              </div>
+              <div>
+                <label>Final attempts</label>
+                <input type="number" id="cFinalN" disabled>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-results">
+        <div class="stats reveal">
+          <div class="stat"><div class="k">Single pass</div><div class="v num" id="rOne">—</div><div class="s" id="rOneS"></div></div>
+          <div class="stat hero"><div class="k">With retries</div><div class="v num" id="rRetry">—</div><div class="s" id="rRetryS"></div></div>
+          <div class="stat"><div class="k">Per finished second</div><div class="v num" id="rPerSec">—</div><div class="s">per approved second</div></div>
+        </div>
+        <div class="warn-box" id="rDead" hidden><strong>Heads-up:</strong> this model's API shuts down 24 September 2026 (OpenAI Sora discontinuation). Don't build new pipelines on it.</div>
+
+        <div class="panel reveal" style="margin-top:18px">
+          <div class="panel-head">
+            <h2>Every model at these settings</h2>
+            <span class="hint">cheapest first · click a row to select</span>
+          </div>
+          <div class="tablewrap"><table id="cmpTable">
+            <thead><tr><th>Model</th><th>Basis</th><th class="num">₹ / sec</th><th class="num">Single pass</th><th class="num">With retries</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ PROJECT QUOTE ══════════ -->
+  <section class="tabpane" id="tab-quote">
+    <div class="grid">
+      <div class="col-inputs">
+        <div class="panel">
+          <h2>Quote details</h2>
+          <label for="qClient">Client name</label>
+          <input type="text" id="qClient" placeholder="Acme Foods Pvt Ltd">
+          <label for="qTitle">Project title</label>
+          <input type="text" id="qTitle" placeholder="Diwali campaign — reel set">
+          <div class="row2">
+            <div>
+              <label for="qMargin">Gross margin %</label>
+              <input type="number" id="qMargin" min="0" max="95" step="1">
+            </div>
+            <div>
+              <label for="qGst">GST</label>
+              <select id="qGst">
+                <option value="18">18% (domestic)</option>
+                <option value="0">0% (export, LUT)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Line items</h2>
+            <button class="btn small" id="qAdd">+ Add item</button>
+          </div>
+          <div id="qItems"></div>
+          <p class="hint">Labour = script, edit, VO, music, PM per item. AI cost uses each item's model with your default attempts<span id="qAttemptsNote"></span>.</p>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn primary" id="qPrint">Print / save as PDF</button>
+          <button class="btn" id="qCopy">Copy summary</button>
+        </div>
+      </div>
+
+      <div class="col-results">
+        <div class="quote-doc panel" id="quoteDoc">
+          <div class="qd-head">
+            <div>
+              <div class="qd-agency" id="qdAgency">Your Studio</div>
+              <div class="qd-sub">AI Video Production — Quotation</div>
+            </div>
+            <div class="qd-meta">
+              <div id="qdDate"></div>
+              <div id="qdRef"></div>
+            </div>
+          </div>
+          <div class="qd-client" id="qdClient"></div>
+          <div class="tablewrap"><table class="qd-table" id="qdTable">
+            <thead><tr><th>Deliverable</th><th class="num">Qty</th><th class="num">Length</th><th class="num">Amount</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <div class="qd-totals" id="qdTotals"></div>
+          <div class="qd-notes">Includes 2 revision rounds. Additional re-briefs billed separately. Validity 30 days. <span id="qdGstNote"></span></div>
+        </div>
+        <p class="hint internal-note" id="qInternal"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ PACKAGES ══════════ -->
+  <section class="tabpane" id="tab-packages">
+    <div class="panel-head loose">
+      <h2>Monthly retainer packages</h2>
+      <div>
+        <button class="btn small" id="pAdd">+ Add package</button>
+        <button class="btn small ghost" id="pReset">Reset defaults</button>
+      </div>
+    </div>
+    <div class="packs" id="packs"></div>
+    <p class="hint">Cost = AI generation (with your default attempts on the chosen model) + labour. Margin is computed from your set price. Prices ex-GST.</p>
+  </section>
+
+  <!-- ══════════ RATE CARD / MODELS ══════════ -->
+  <section class="tabpane" id="tab-models">
+    <div class="panel-head loose">
+      <h2>Model rate card <span class="hint">— edit anything; stored in your browser</span></h2>
+      <div>
+        <button class="btn small" id="mAdd">+ Add model</button>
+        <button class="btn small ghost" id="mReset">Reset to July 2026 research prices</button>
+      </div>
+    </div>
+    <div class="tablewrap panel pad0"><table id="mTable">
+      <thead><tr><th>Model</th><th>Tier / notes</th><th class="num">USD / sec</th><th class="num">₹ / sec</th><th>Basis</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="hint">Defaults were researched 25 Jul 2026 from official API pages (Google, OpenAI, Runway, Luma, Vidu, Kling rate card) and hosted rates (fal.ai, OpenRouter). Basis: <b>API</b> = official API price · <b>Sub</b> = subscription-equivalent · <b>3rd-party</b> = hosted/estimated. Sora models shut down 24 Sep 2026.</p>
+  </section>
+
+</main>
+
+<!-- ══════════ SETTINGS DRAWER ══════════ -->
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Settings" hidden>
+  <div class="panel-head"><h2>Settings</h2><button class="icon-btn" id="drawerClose" aria-label="Close settings">✕</button></div>
+  <label for="sAgency">Studio / agency name</label>
+  <input type="text" id="sAgency" placeholder="Your Studio">
+  <label for="sFx">Exchange rate — ₹ per USD</label>
+  <input type="number" id="sFx" min="1" step="0.05">
+  <label for="sAttempts">Default attempts per approval</label>
+  <input type="number" id="sAttempts" min="1" max="50" step="1">
+  <label for="sMargin">Default gross margin %</label>
+  <input type="number" id="sMargin" min="0" max="95" step="1">
+  <label for="sRound">Round quote amounts to</label>
+  <select id="sRound">
+    <option value="1">₹1</option>
+    <option value="100">₹100</option>
+    <option value="500" selected>₹500</option>
+    <option value="1000">₹1,000</option>
+  </select>
+  <p class="hint">Everything (settings, rate card, quote, packages) is saved in this browser via localStorage. Use “Reset” buttons to restore the July 2026 research defaults.</p>
+  <button class="btn ghost" id="sWipe">Erase all saved data</button>
+</aside>
+
+<footer class="foot">
+  Pricing researched 25 Jul 2026 · default rate ₹96.60/USD (editable in settings) · sources cited in the <a href="ai-video-cost-report.html">full report</a>. Subscription-equivalent prices assume full credit use; consumer plan prices are promo-volatile. All models generate 4–30 s clips — longer videos are stitched, so cost scales with generated seconds.
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
