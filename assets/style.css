@@ -40,8 +40,8 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
 
 /* ── header ── */
 .top{
-  position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:22px;
-  padding:14px 26px; background:var(--panel); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:22px; row-gap:8px;
+  flex-wrap:wrap; padding:14px 26px; background:var(--panel); border-bottom:1px solid var(--line);
 }
 .brand{display:flex; align-items:center; gap:12px}
 .brand-mark{
@@ -97,6 +97,7 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
 .panel-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px}
 .panel-head h2{margin-bottom:0}
 .panel-head.loose{margin:6px 2px 16px}
+.panel-head > div{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
 
 /* ── forms ── */
 label{
@@ -105,12 +106,13 @@ label{
 }
 .panel > label:first-of-type, .drawer > label:first-of-type{margin-top:0}
 select,input[type=number],input[type=text]{
-  width:100%; padding:9px 11px; font:inherit; font-size:.92rem; color:var(--ink);
+  width:100%; height:40px; padding:0 11px; font:inherit; font-size:.92rem; color:var(--ink);
   background:var(--bg); border:1px solid var(--line); border-radius:8px;
 }
-input[type=number]{font-family:"Spline Sans Mono",monospace}
+input[type=number]{font-family:"Spline Sans Mono",monospace; text-align:right}
+input:disabled{color:var(--muted); background:var(--line-soft); border-color:var(--line-soft)}
 select:focus,input:focus{outline:2px solid var(--green); outline-offset:1px}
-.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end}
 .hint{font-size:.78rem; color:var(--muted); margin-top:5px}
 .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
 .chip{
@@ -178,7 +180,7 @@ td.model{font-weight:600; white-space:nowrap}
 .tag.dead{background:var(--red-soft); color:var(--red)}
 
 /* rate-card editor */
-#mTable input[type=text], #mTable input[type=number], #mTable select{padding:6px 8px; font-size:.84rem}
+#mTable input[type=text], #mTable input[type=number], #mTable select{height:34px; padding:0 8px; font-size:.84rem}
 #mTable td{min-width:90px}
 #mTable td:first-child{min-width:190px}
 .del-btn{border:0; background:none; color:var(--muted); cursor:pointer; font-size:.95rem; padding:4px}
@@ -190,9 +192,13 @@ td.model{font-weight:600; white-space:nowrap}
   background:var(--bg);
 }
 .q-item .row-top{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end}
-.q-item .row-mid{display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; margin-top:8px}
-.q-item .row-bot{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
-@media (max-width:520px){ .q-item .row-mid{grid-template-columns:1fr 1fr} }
+.q-item .row-top .del-btn{height:40px; width:32px; display:grid; place-items:center}
+.q-item .row-mid{display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; margin-top:8px; align-items:end}
+.q-item .row-bot{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; align-items:end}
+@media (max-width:520px){
+  .q-item .row-mid{grid-template-columns:1fr 1fr}
+  .q-item .row-mid > div:first-child{grid-column:1 / -1}
+}
 
 .quote-doc{padding:28px 30px}
 .qd-head{display:flex; justify-content:space-between; gap:16px; border-bottom:2px solid var(--ink); padding-bottom:14px}

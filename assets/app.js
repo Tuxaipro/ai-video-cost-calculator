@@ -221,11 +221,11 @@ function renderQuoteEditor(){
       '</div>'+
       '<div class="row-mid">'+
         '<div><label>Model</label><select data-f="modelId"></select></div>'+
-        '<div><label>Length (sec)</label><input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1"></div>'+
+        '<div><label>Length (s)</label><input type="number" data-f="secs" value="'+it.secs+'" min="1" step="1"></div>'+
         '<div><label>Qty</label><input type="number" data-f="qty" value="'+it.qty+'" min="1" step="1"></div>'+
       '</div>'+
       '<div class="row-bot">'+
-        '<div><label>Labour ₹ (per item line)</label><input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500"></div>'+
+        '<div><label>Labour ₹ / line</label><input type="number" data-f="labour" value="'+it.labour+'" min="0" step="500"></div>'+
         '<div><label>AI cost (auto)</label><input type="number" value="'+Math.round(itemAI(it))+'" disabled></div>'+
       '</div>';
     fillModelSelect(box.querySelector('select[data-f="modelId"]'), it.modelId);
