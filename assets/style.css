@@ -59,6 +59,15 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
   letter-spacing:.02em;
 }
 .ribbon b{font-family:"Spline Sans Mono",monospace}
+.fx-now{
+  font:inherit; font-size:.72rem; font-weight:600; color:inherit; cursor:pointer;
+  background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.28);
+  border-radius:999px; padding:1px 9px; margin-left:2px; vertical-align:baseline;
+}
+.fx-now:hover:not(:disabled){background:rgba(255,255,255,.22)}
+.fx-now:disabled{opacity:.5; cursor:default}
+.fx-now:focus-visible{outline:2px solid #EFE9D8; outline-offset:1px}
+.fx-note{font-size:.75rem; opacity:.85; font-style:italic; margin-left:4px}
 
 .wrap{max-width:1180px; margin:0 auto; padding:30px 22px 90px; position:relative; z-index:1}
 

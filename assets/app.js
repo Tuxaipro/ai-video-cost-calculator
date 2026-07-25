@@ -88,8 +88,8 @@ function fxStatus(){
     " " + d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
 }
 async function refreshFx(force){
-  if(!S.fxAuto) return;
-  if(!force && Date.now() - (S.fxAt||0) < DAY_MS) return;
+  if(!S.fxAuto) return false;
+  if(!force && Date.now() - (S.fxAt||0) < DAY_MS) return false;
   try{
     const res = await fetch(FX_API);
     const j = await res.json();
@@ -99,9 +99,22 @@ async function refreshFx(force){
       S.fxAt = Date.now();
       saveAll(); renderAll();
       if(!$("drawer").hidden) syncSettingsForm();
+      return true;
     }
   }catch(e){ /* offline or API down — keep last saved rate */ }
+  return false;
 }
+let fxNote = "", fxBusy = false;
+async function manualFx(){
+  if(fxBusy) return;
+  fxBusy = true; fxNote = "checking…"; renderRibbon();
+  const ok = await refreshFx(true);
+  fxBusy = false;
+  fxNote = ok ? "rate updated ✓" : "couldn’t reach rate service — keeping last rate";
+  renderRibbon();
+  setTimeout(()=>{ fxNote = ""; renderRibbon(); }, 3500);
+}
+$("fxRibbon").addEventListener("click", e=>{ if(e.target.id === "fxNow") manualFx(); });
 
 /* ── tabs ─────────────────────────────────────────────────── */
 document.querySelectorAll(".tab[data-tab]").forEach(b=>{
@@ -152,8 +165,11 @@ $("sWipe").addEventListener("click", ()=>{
 /* ── ribbon ───────────────────────────────────────────────── */
 function renderRibbon(){
   $("fxRibbon").innerHTML =
-    "Rate card researched <b>25 Jul 2026</b> · <b>₹" + nf2.format(S.fx) + "/USD</b> (" + fxStatus() + ") · default <b>" +
-    S.attempts + " attempts</b> per approved video · " + MODELS.length + " models loaded" +
+    "Rate card researched <b>25 Jul 2026</b> · <b>₹" + nf2.format(S.fx) + "/USD</b> (" + fxStatus() + ")" +
+    (S.fxAuto ? ' <button class="fx-now" id="fxNow"' + (fxBusy ? " disabled" : "") +
+       ' title="Fetch the latest USD→INR rate now">Update now</button>' : "") +
+    (fxNote ? ' <span class="fx-note">' + fxNote + "</span>" : "") +
+    " · default <b>" + S.attempts + " attempts</b> per approved video · " + MODELS.length + " models loaded" +
     (S.agency ? " · " + esc(S.agency) : "");
 }
 
