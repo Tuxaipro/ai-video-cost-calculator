@@ -69,7 +69,7 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
 .fx-now:focus-visible{outline:2px solid #EFE9D8; outline-offset:1px}
 .fx-note{font-size:.75rem; opacity:.85; font-style:italic; margin-left:4px}
 
-.wrap{max-width:1180px; margin:0 auto; padding:30px 22px 90px; position:relative; z-index:1}
+.wrap{max-width:1480px; margin:0 auto; padding:30px 26px 90px; position:relative; z-index:1}
 
 /* ── tabs panes ── */
 .tabpane{display:none}
@@ -191,10 +191,10 @@ td.model{font-weight:600; white-space:nowrap}
 #cmpTable th,#cmpTable td{padding:8px 9px}
 #cmpTable input[type=text], #cmpTable input[type=number], #cmpTable select{height:32px; padding:0 7px; font-size:.8rem}
 #cmpTable td.tier{
-  color:var(--muted); font-size:.79rem; max-width:118px;
+  color:var(--muted); font-size:.79rem; max-width:230px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-#cmpTable td.model{max-width:172px; overflow:hidden; text-overflow:ellipsis}
+#cmpTable td.model{max-width:250px; overflow:hidden; text-overflow:ellipsis}
 tr.m-add td{background:var(--green-soft)}
 .m-add-actions{white-space:nowrap}
 .m-add-actions .btn{margin-right:4px; vertical-align:middle}
@@ -221,16 +221,17 @@ tr.m-add td{background:var(--green-soft)}
 .q-fields input,.q-fields select{height:34px; font-size:.86rem}
 .q-fields label{margin-bottom:3px}
 /* preset picker sits inside the deliverable field */
-.preset-wrap{position:relative; display:flex}
-.preset-wrap input{padding-right:30px}
-.preset-pick{
-  position:absolute; right:3px; top:3px; bottom:3px; height:auto; width:24px;
-  font-size:.7rem; padding:0; text-align:center; border:0; background:var(--line-soft);
-  color:var(--muted); border-radius:5px; cursor:pointer; appearance:none;
+.preset-wrap{position:relative; display:flex; width:100%}
+.q-fields .preset-wrap input{padding-right:30px}
+.q-fields .preset-pick{
+  position:absolute; right:4px; top:4px; width:22px; height:26px; min-width:0;
+  font-size:.62rem; line-height:26px; padding:0; text-align:center; text-align-last:center;
+  border:0; background:var(--line-soft); color:var(--muted); border-radius:5px;
+  cursor:pointer; appearance:none; -webkit-appearance:none;
 }
-.preset-pick:hover{color:var(--green)}
-.q-fields > div{flex:1 1 68px; min-width:0}
-.q-fields > div.wide{flex:2 1 108px}
+.q-fields .preset-pick:hover{background:var(--green-soft); color:var(--green)}
+.q-fields > div{flex:1 1 74px; min-width:0}
+.q-fields > div.wide{flex:2.6 1 165px}
 .q-fields > div.narrow{flex:.6 1 48px}
 .q-fields input,.q-fields select{padding:0 8px}
 .q-fields .narrow input{padding:0 6px}
@@ -286,7 +287,7 @@ tr.m-add td{background:var(--green-soft)}
 .drawer .btn.ghost{margin-top:18px}
 
 .foot{
-  max-width:1180px; margin:0 auto; padding:18px 22px 50px; font-size:.78rem;
+  max-width:1480px; margin:0 auto; padding:18px 26px 50px; font-size:.78rem;
   color:var(--muted); border-top:1px solid var(--line);
 }
 .foot a{color:var(--green)}
