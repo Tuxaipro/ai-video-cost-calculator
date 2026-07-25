@@ -29,7 +29,7 @@ const DEFAULT_MODELS = [
   {id:"veostd",     name:"Veo 3.1 Standard (1080p)",   tier:"audio included",                  usd:0.400, basis:"api"},
   {id:"veostd4k",   name:"Veo 3.1 Standard (4K)",      tier:"audio included",                  usd:0.600, basis:"api"},
 ];
-const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:60, agency:"", round:500, theme:"auto"};
+const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:60, agency:"", round:500, fxAuto:true, fxAt:0};
 const DEFAULT_QUOTE = {client:"", title:"", margin:60, gst:18, items:[
   {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
   {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
@@ -43,7 +43,17 @@ const BASIS = {api:["api","API"], sub:["sub","Sub"], est:["est","3rd-party"]};
 
 /* ── storage ──────────────────────────────────────────────── */
 const store = {
-  get(k, fb){ try{ const v = localStorage.getItem("hisaab:"+k); return v ? JSON.parse(v) : structuredClone(fb); }catch(e){ return structuredClone(fb); } },
+  get(k, fb){
+    try{
+      const v = localStorage.getItem("hisaab:"+k);
+      if(!v) return structuredClone(fb);
+      const parsed = JSON.parse(v);
+      // merge over defaults so new settings keys reach older saved data
+      if(!Array.isArray(fb) && typeof fb === "object" && parsed && typeof parsed === "object")
+        return Object.assign(structuredClone(fb), parsed);
+      return parsed;
+    }catch(e){ return structuredClone(fb); }
+  },
   set(k, v){ try{ localStorage.setItem("hisaab:"+k, JSON.stringify(v)); }catch(e){} },
   wipe(){ Object.keys(localStorage).filter(k=>k.startsWith("hisaab:")).forEach(k=>localStorage.removeItem(k)); }
 };
@@ -67,19 +77,31 @@ const rateInr = m => m.usd * S.fx;                       // ₹ per generated se
 const effRate = m => rateInr(m) * S.attempts;            // ₹ per approved second at default attempts
 const debounceSave = (()=>{ let t; return ()=>{ clearTimeout(t); t = setTimeout(saveAll, 250); }; })();
 
-/* ── theme ────────────────────────────────────────────────── */
-function applyTheme(){
-  const t = S.theme === "auto"
-    ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    : S.theme;
-  document.documentElement.setAttribute("data-theme", t);
+/* ── live exchange rate (daily) ───────────────────────────── */
+const FX_API = "https://open.er-api.com/v6/latest/USD";
+const DAY_MS = 24*60*60*1000;
+function fxStatus(){
+  if(!S.fxAuto) return "manual rate";
+  if(!S.fxAt) return "live rate pending…";
+  const d = new Date(S.fxAt);
+  return "live rate · updated " + d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}) +
+    " " + d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
 }
-$("themeBtn").addEventListener("click", ()=>{
-  const cur = document.documentElement.getAttribute("data-theme");
-  S.theme = cur === "dark" ? "light" : "dark";
-  applyTheme(); debounceSave();
-});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{ if(S.theme==="auto") applyTheme(); });
+async function refreshFx(force){
+  if(!S.fxAuto) return;
+  if(!force && Date.now() - (S.fxAt||0) < DAY_MS) return;
+  try{
+    const res = await fetch(FX_API);
+    const j = await res.json();
+    const rate = j && j.rates && Number(j.rates.INR);
+    if(rate > 0){
+      S.fx = Math.round(rate*100)/100;
+      S.fxAt = Date.now();
+      saveAll(); renderAll();
+      if(!$("drawer").hidden) syncSettingsForm();
+    }
+  }catch(e){ /* offline or API down — keep last saved rate */ }
+}
 
 /* ── tabs ─────────────────────────────────────────────────── */
 document.querySelectorAll(".tab[data-tab]").forEach(b=>{
@@ -99,29 +121,38 @@ $("drawerScrim").addEventListener("click", ()=>openDrawer(false));
 function syncSettingsForm(){
   $("sAgency").value = S.agency; $("sFx").value = S.fx; $("sAttempts").value = S.attempts;
   $("sMargin").value = S.margin; $("sRound").value = String(S.round);
+  $("sFxAuto").checked = !!S.fxAuto; $("sFxHint").textContent = fxStatus() + " · source: open.er-api.com";
 }
 ["sAgency","sFx","sAttempts","sMargin","sRound"].forEach(id=>{
   $(id).addEventListener("input", ()=>{
     S.agency = $("sAgency").value.trim();
-    S.fx = Math.max(1, parseFloat($("sFx").value) || 96.60);
+    const fxTyped = Math.max(1, parseFloat($("sFx").value) || 96.60);
+    if(id === "sFx" && fxTyped !== S.fx){ S.fxAuto = false; $("sFxAuto").checked = false; $("sFxHint").textContent = fxStatus(); }
+    S.fx = fxTyped;
     S.attempts = Math.max(1, parseInt($("sAttempts").value) || 8);
     S.margin = Math.min(95, Math.max(0, parseFloat($("sMargin").value) || 0));
     S.round = parseInt($("sRound").value) || 1;
     debounceSave(); renderAll();
   });
 });
+$("sFxAuto").addEventListener("change", ()=>{
+  S.fxAuto = $("sFxAuto").checked;
+  debounceSave();
+  $("sFxHint").textContent = fxStatus() + " · source: open.er-api.com";
+  if(S.fxAuto) refreshFx(true);
+});
 $("sWipe").addEventListener("click", ()=>{
   if(!confirm("Erase all saved data (settings, rate card, quote, packages) and restore July 2026 defaults?")) return;
   store.wipe();
   S = structuredClone(DEFAULT_SETTINGS); MODELS = structuredClone(DEFAULT_MODELS);
   QUOTE = structuredClone(DEFAULT_QUOTE); PACKS = structuredClone(DEFAULT_PACKS);
-  applyTheme(); syncSettingsForm(); renderAll();
+  syncSettingsForm(); renderAll(); refreshFx(true);
 });
 
 /* ── ribbon ───────────────────────────────────────────────── */
 function renderRibbon(){
   $("fxRibbon").innerHTML =
-    "Rate card researched <b>25 Jul 2026</b> · exchange <b>₹" + nf2.format(S.fx) + "/USD</b> · default <b>" +
+    "Rate card researched <b>25 Jul 2026</b> · <b>₹" + nf2.format(S.fx) + "/USD</b> (" + fxStatus() + ") · default <b>" +
     S.attempts + " attempts</b> per approved video · " + MODELS.length + " models loaded" +
     (S.agency ? " · " + esc(S.agency) : "");
 }
@@ -399,6 +430,7 @@ function renderCalcSoft(){ renderRibbon(); runCalc(); renderQuoteDoc(); renderPa
 function renderAll(){
   renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks(); renderModelsTable();
 }
-applyTheme();
 renderAll();
+refreshFx();                                   // fetch once per day on load
+setInterval(()=>refreshFx(), 60*60*1000);      // re-check hourly if the tab stays open
 })();
