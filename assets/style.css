@@ -263,33 +263,16 @@ tr.m-add td{background:var(--green-soft)}
 .qd-notes{margin-top:20px; font-size:.75rem; color:var(--muted); border-top:1px solid var(--line-soft); padding-top:10px}
 .internal-note{margin-top:12px}
 
-/* ── document bar: picker + retainer menu in one ── */
-.doc-bar{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; align-items:stretch}
-.doc-card{
-  display:grid; gap:2px; text-align:left; font:inherit; cursor:pointer; min-width:172px;
-  background:var(--panel); border:1px solid var(--line); border-radius:10px;
-  padding:10px 14px; color:var(--ink); box-shadow:var(--shadow);
+/* the project-title preset picker matches the line-item one */
+.qd-fields .preset-wrap{position:relative; display:flex; width:100%}
+.qd-fields .preset-wrap input{padding-right:34px}
+.qd-fields .preset-pick{
+  position:absolute; right:5px; top:5px; width:24px; height:30px; min-width:0;
+  font-size:.65rem; padding:0; text-align:center; text-align-last:center;
+  border:0; background:var(--line-soft); color:var(--muted); border-radius:5px;
+  cursor:pointer; appearance:none; -webkit-appearance:none;
 }
-.doc-card:hover{border-color:var(--green)}
-.doc-card.on{border-color:var(--green); background:var(--green-soft); box-shadow:none}
-.doc-type{
-  font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em;
-  color:var(--muted);
-}
-.doc-card.on .doc-type{color:var(--green)}
-.doc-name{font-family:"Fraunces",serif; font-size:1.02rem; font-weight:600; line-height:1.2}
-.doc-price{font-family:"Spline Sans Mono",monospace; font-size:1rem; font-weight:600}
-.doc-price small{font-size:.68rem; font-weight:400; color:var(--muted)}
-.doc-margin{font-size:.7rem; font-weight:700}
-.doc-add{display:flex; flex-direction:column; gap:6px; justify-content:center; padding-left:4px}
-.marg-ok{color:var(--green)} .marg-mid{color:var(--marigold)} .marg-bad{color:var(--red)}
-
-/* pricing direction */
-.price-modes{display:flex; gap:14px; flex-wrap:wrap; margin-top:16px}
-.radio{display:flex; align-items:center; gap:7px; cursor:pointer; margin:0; font-size:.82rem;
-  text-transform:none; letter-spacing:0; font-weight:600; color:var(--ink)}
-.radio input{accent-color:var(--green); width:15px; height:15px; cursor:pointer}
-.hint-inline{font-weight:400; text-transform:none; letter-spacing:0; color:var(--muted); font-size:.72rem}
+.qd-fields .preset-pick:hover{background:var(--green-soft); color:var(--green)}
 
 /* ── drawer ── */
 .drawer-scrim{position:fixed; inset:0; background:rgba(15,22,19,.45); z-index:60}

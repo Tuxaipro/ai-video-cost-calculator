@@ -35,30 +35,50 @@ const DEFAULT_MODELS = [
   {id:"veostd4k",   name:"Veo 3.1 Standard (4K)",      tier:"audio included",                  usd:0.600, basis:"api"},
 ];
 const DEFAULT_SETTINGS = {fx:96.60, attempts:8, margin:60, agency:"", round:500, fxAuto:true, fxAt:0};
-/* A document is either a one-off project quote or a monthly retainer.
-   Both share line items and the same cost engine; they differ only in
-   which way the pricing is solved (margin → price, or price → margin). */
-const DEFAULT_DOCS = [
-  {id:"doc-project", type:"project", name:"Diwali campaign", client:"", title:"Diwali campaign — reel set",
-   mode:"margin", margin:60, price:0, gst:18, items:[
-     {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
-     {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
-   ]},
-  {id:"doc-starter", type:"retainer", name:"Starter", client:"", title:"4 × 30 s reels / month",
-   mode:"price", margin:60, price:75000, gst:18, items:[
-     {label:"Instagram reels", modelId:"seedance15", secs:30, qty:4, labour:20000},
-   ]},
-  {id:"doc-growth", type:"retainer", name:"Growth", client:"", title:"8 reels + 2 × 1-min videos / month",
-   mode:"price", margin:60, price:175000, gst:18, items:[
-     {label:"Instagram reels", modelId:"seedance15", secs:30, qty:8, labour:30000},
-     {label:"Brand videos", modelId:"klingpro", secs:60, qty:2, labour:20000},
-   ]},
-  {id:"doc-scale", type:"retainer", name:"Scale", client:"", title:"20 mixed videos ≈ 14 finished min / month",
-   mode:"price", margin:60, price:375000, gst:18, items:[
-     {label:"Social reels", modelId:"seedance15", secs:30, qty:12, labour:40000},
-     {label:"Brand videos", modelId:"klingpro", secs:60, qty:6, labour:40000},
-     {label:"Hero film", modelId:"veofast", secs:120, qty:1, labour:20000},
-   ]},
+const DEFAULT_QUOTE = {client:"", title:"", margin:60, gst:18, items:[
+  {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:12000},
+  {label:"Social cutdowns (reels)", modelId:"seedance15", secs:30, qty:4, labour:4000},
+]};
+
+/* Project presets — fill the title and a starting set of deliverables. */
+const PROJECT_PRESETS = [
+  {title:"Brand launch campaign", items:[
+    {label:"Hero brand film", modelId:"klingpro", secs:60, qty:1, labour:22000},
+    {label:"Social cutdowns", modelId:"seedance15", secs:30, qty:4, labour:8000}]},
+  {title:"Festive campaign (Diwali / Holi)", items:[
+    {label:"Festive brand film", modelId:"klingpro", secs:45, qty:1, labour:18000},
+    {label:"Festive reels", modelId:"seedance15", secs:30, qty:6, labour:12000}]},
+  {title:"Product launch film", items:[
+    {label:"Product hero film", modelId:"gen45", secs:60, qty:1, labour:24000},
+    {label:"Feature cutdowns", modelId:"seedance15", secs:15, qty:4, labour:8000}]},
+  {title:"Monthly social content", items:[
+    {label:"Instagram reels", modelId:"seedance15", secs:30, qty:8, labour:24000},
+    {label:"Brand video", modelId:"klingpro", secs:60, qty:2, labour:16000}]},
+  {title:"E-commerce product videos", items:[
+    {label:"Product videos", modelId:"seedance15", secs:20, qty:10, labour:20000}]},
+  {title:"Corporate profile film", items:[
+    {label:"Company profile", modelId:"veofast", secs:120, qty:1, labour:35000}]},
+  {title:"App / SaaS explainer", items:[
+    {label:"Explainer video", modelId:"klingpro", secs:90, qty:1, labour:30000},
+    {label:"Feature shorts", modelId:"seedance15", secs:15, qty:3, labour:6000}]},
+  {title:"Real estate walkthrough", items:[
+    {label:"Property walkthrough", modelId:"veofast", secs:90, qty:1, labour:22000}]},
+  {title:"Restaurant / food promo", items:[
+    {label:"Food promo film", modelId:"klingpro", secs:30, qty:1, labour:14000},
+    {label:"Dish reels", modelId:"seedance15", secs:15, qty:6, labour:9000}]},
+  {title:"Fashion lookbook", items:[
+    {label:"Lookbook film", modelId:"gen45", secs:45, qty:1, labour:20000},
+    {label:"Look reels", modelId:"seedance15", secs:15, qty:5, labour:10000}]},
+  {title:"YouTube ad campaign", items:[
+    {label:"YouTube ad", modelId:"veofast", secs:30, qty:1, labour:16000},
+    {label:"Bumper cutdowns", modelId:"seedance15", secs:6, qty:3, labour:5000}]},
+  {title:"Testimonial series", items:[
+    {label:"Customer testimonials", modelId:"wan26", secs:45, qty:4, labour:16000}]},
+  {title:"Educational course videos", items:[
+    {label:"Course modules", modelId:"seedance15", secs:180, qty:4, labour:40000}]},
+  {title:"Event highlights", items:[
+    {label:"Event highlight film", modelId:"klingpro", secs:90, qty:1, labour:20000},
+    {label:"Event reels", modelId:"seedance15", secs:20, qty:4, labour:8000}]},
 ];
 const BASIS = {api:["api","API"], sub:["sub","Sub"], est:["est","3rd-party"]};
 
@@ -76,6 +96,19 @@ const PRESETS = [
   {label:"Explainer video (2 min)",      secs:120, qty:1, labour:30000},
   {label:"Testimonial / UGC (45 s)",     secs:45,  qty:1, labour:10000},
   {label:"Social cutdowns (3 × 15 s)",   secs:15,  qty:3, labour:6000},
+  {label:"Instagram Story (15 s)",       secs:15,  qty:1, labour:4000},
+  {label:"Facebook / Meta ad (15 s)",    secs:15,  qty:1, labour:6000},
+  {label:"LinkedIn ad (30 s)",           secs:30,  qty:1, labour:9000},
+  {label:"YouTube bumper (6 s)",         secs:6,   qty:3, labour:5000},
+  {label:"Logo sting / intro (5 s)",     secs:5,   qty:1, labour:4000},
+  {label:"Product hero shot (10 s)",     secs:10,  qty:1, labour:5000},
+  {label:"E-commerce product set (10 × 20 s)", secs:20, qty:10, labour:20000},
+  {label:"Corporate profile (2 min)",    secs:120, qty:1, labour:35000},
+  {label:"Real estate walkthrough (90 s)", secs:90, qty:1, labour:22000},
+  {label:"Food / dish reels (6 × 15 s)", secs:15,  qty:6, labour:9000},
+  {label:"App demo (45 s)",              secs:45,  qty:1, labour:14000},
+  {label:"Course module (3 min)",        secs:180, qty:1, labour:25000},
+  {label:"Event highlights (90 s)",      secs:90,  qty:1, labour:20000},
 ];
 
 /* ── storage ──────────────────────────────────────────────── */
@@ -97,37 +130,23 @@ const store = {
 };
 let S      = store.get("settings", DEFAULT_SETTINGS);
 let MODELS = store.get("models",   DEFAULT_MODELS);
-let DOCS   = store.get("docs", []);
-let activeId = store.get("activeDoc", "");
+let QUOTE  = store.get("quote", DEFAULT_QUOTE);
 
-/* Migrate the old separate quote + packages storage into one doc list. */
-if(!DOCS.length){
-  const oldQ = store.raw("quote"), oldP = store.raw("packs");
-  if(oldQ || oldP){
-    DOCS = [];
-    if(oldQ) DOCS.push({
-      id:"doc-"+Math.random().toString(36).slice(2,8), type:"project",
-      name: oldQ.title || oldQ.client || "Project quote", client: oldQ.client || "", title: oldQ.title || "",
-      mode:"margin", margin: oldQ.margin ?? 60, price:0, gst: oldQ.gst ?? 18, items: oldQ.items || []
-    });
-    (oldP || []).forEach(p => DOCS.push({
-      id:"doc-"+Math.random().toString(36).slice(2,8), type:"retainer",
-      name: p.name || "Retainer", client:"", title: p.desc || "",
-      mode:"price", margin:60, price: p.price || 0, gst:18,
-      items:[{label: p.desc || p.name || "Monthly deliverables", modelId: p.modelId,
-              secs: p.secs || 60, qty:1, labour: p.labour || 0}]
-    }));
-  } else {
-    DOCS = structuredClone(DEFAULT_DOCS);
+/* Carry a multi-document setup back to the single quote it simplified to. */
+(() => {
+  const docs = store.raw("docs");
+  if(docs && docs.length){
+    const d = docs.find(x => x.type === "project") || docs[0];
+    QUOTE = {client:d.client || "", title:d.title || "", margin: Math.round(d.margin ?? 60),
+             gst: d.gst ?? 18, items: d.items || structuredClone(DEFAULT_QUOTE.items)};
   }
-}
-if(!DOCS.some(d => d.id === activeId)) activeId = DOCS[0] ? DOCS[0].id : "";
+  ["docs","activeDoc","packs"].forEach(k => localStorage.removeItem("hisaab:"+k));
+})();
 
 const saveAll = () => {
-  store.set("settings",S); store.set("models",MODELS); store.set("docs",DOCS);
-  store.set("activeDoc",activeId); store.set("modelsVersion", RATECARD_VERSION);
+  store.set("settings",S); store.set("models",MODELS); store.set("quote",QUOTE);
+  store.set("modelsVersion", RATECARD_VERSION);
 };
-const activeDoc = () => DOCS.find(d => d.id === activeId) || DOCS[0];
 
 /* Ship new researched prices: replace the built-in rows with the current
    defaults, keep models the user added, leave everything else alone. */
@@ -235,7 +254,7 @@ $("sWipe").addEventListener("click", ()=>{
   if(!confirm("Erase all saved data (settings, rate card, quotes and retainers) and restore July 2026 defaults?")) return;
   store.wipe();
   S = structuredClone(DEFAULT_SETTINGS); MODELS = structuredClone(DEFAULT_MODELS);
-  DOCS = structuredClone(DEFAULT_DOCS); activeId = DOCS[0].id;
+  QUOTE = structuredClone(DEFAULT_QUOTE);
   syncSettingsForm(); renderAll(); refreshFx(true);
 });
 
@@ -306,85 +325,34 @@ document.querySelectorAll("#cChips .chip").forEach(c=>{
   $(id).addEventListener("input", runCalc); $(id).addEventListener("change", runCalc);
 });
 
-/* ── documents: project quotes + monthly retainers ────────── */
+/* ── quote ────────────────────────────────────────────────── */
 function itemAI(it){ const m = modelById(it.modelId); return rateInr(m) * S.attempts * it.secs * it.qty; }
-function docTotals(d){
-  const ai = d.items.reduce((a,it)=>a+itemAI(it),0);
-  const labour = d.items.reduce((a,it)=>a+(it.labour||0),0);
+function quoteTotals(){
+  const ai = QUOTE.items.reduce((a,it)=>a+itemAI(it),0);
+  const labour = QUOTE.items.reduce((a,it)=>a+(it.labour||0),0);
   const cost = ai + labour;
-  let price, margin;
-  if(d.mode === "price"){
-    price = Math.max(0, d.price||0);
-    margin = price > 0 ? (price - cost) / price * 100 : -100;
-  } else {
-    margin = Math.min(95, Math.max(0, d.margin||0));
-    price = cost / (1 - margin/100);
-  }
-  const gst = price * (d.gst||0)/100;
-  return {ai, labour, cost, price, margin, gst, total:price+gst};
+  const margin = Math.min(95, Math.max(0, QUOTE.margin||0));
+  const price = cost / (1 - margin/100);
+  const gst = price * (QUOTE.gst||0)/100;
+  return {ai, labour, cost, margin, price, gst, total:price+gst};
 }
-const perMonth = d => d.type === "retainer" ? " / month" : "";
-
-/* the bar doubles as the document picker and the retainer menu */
-function renderDocBar(){
-  const bar = $("docBar"); bar.innerHTML = "";
-  DOCS.forEach(d=>{
-    const t = docTotals(d);
-    const mClass = t.margin >= 50 ? "marg-ok" : t.margin >= 30 ? "marg-mid" : "marg-bad";
-    const card = el("button", {class:"doc-card" + (d.id === activeId ? " on" : ""), type:"button"});
-    card.innerHTML =
-      '<span class="doc-type '+d.type+'">'+(d.type === "retainer" ? "Retainer" : "Project")+'</span>'+
-      '<span class="doc-name">'+esc(d.name || "Untitled")+'</span>'+
-      '<span class="doc-price">'+inrRound(t.price)+'<small>'+perMonth(d)+'</small></span>'+
-      '<span class="doc-margin '+mClass+'">'+Math.round(t.margin)+'% margin</span>';
-    card.addEventListener("click", ()=>{ activeId = d.id; saveAll(); renderDocs(); });
-    bar.appendChild(card);
-  });
-  const add = el("div",{class:"doc-add"});
-  add.innerHTML = '<button class="btn small" id="docNewProject">+ Project quote</button>'+
-                  '<button class="btn small" id="docNewRetainer">+ Retainer</button>';
-  bar.appendChild(add);
-  add.querySelector("#docNewProject").addEventListener("click", ()=>newDoc("project"));
-  add.querySelector("#docNewRetainer").addEventListener("click", ()=>newDoc("retainer"));
+function presetOptions(list, labelKey){
+  return '<option value="">▾</option>' +
+    list.map((p,i)=>'<option value="'+i+'">'+esc(p[labelKey])+'</option>').join("");
 }
-function newDoc(type){
-  const d = {
-    id:"doc-"+Math.random().toString(36).slice(2,8), type,
-    name: type === "retainer" ? "New retainer" : "New quote", client:"", title:"",
-    mode: type === "retainer" ? "price" : "margin",
-    margin: S.margin, price: type === "retainer" ? 100000 : 0, gst:18,
-    items:[{label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000}]
-  };
-  DOCS.push(d); activeId = d.id; saveAll(); renderDocs();
-  $("qName").focus();
-}
-$("qDelete").addEventListener("click", ()=>{
-  if(DOCS.length <= 1) return alert("Keep at least one document.");
-  const d = activeDoc();
-  if(!confirm('Delete "'+(d.name||"Untitled")+'"? This cannot be undone.')) return;
-  DOCS = DOCS.filter(x => x.id !== d.id);
-  activeId = DOCS[0].id; saveAll(); renderDocs();
-});
 
 function renderQuoteEditor(){
-  const d = activeDoc();
-  if(!d) return;
-  $("qHeading").textContent = d.type === "retainer" ? "Retainer details" : "Quote details";
-  $("qName").value = d.name || "";
-  $("qClient").value = d.client || "";
-  $("qTitle").value = d.title || "";
-  $("qGst").value = String(d.gst);
-  $("qMargin").value = Math.round(docTotals(d).margin);
-  $("qPrice").value = Math.round(docTotals(d).price);
-  $("qPriceUnit").textContent = d.type === "retainer" ? "per month, ex-GST" : "ex-GST";
-  $("qModeMargin").checked = d.mode !== "price";
-  $("qModePrice").checked = d.mode === "price";
-  $("qMargin").disabled = d.mode === "price";
-  $("qPrice").disabled = d.mode !== "price";
+  $("qClient").value = QUOTE.client;
+  $("qTitle").value = QUOTE.title;
+  $("qMargin").value = QUOTE.margin;
+  $("qGst").value = String(QUOTE.gst);
   $("qAttemptsNote").textContent = " ("+S.attempts+")";
+  const tp = $("qTitlePreset");
+  if(!tp.options.length) tp.innerHTML = presetOptions(PROJECT_PRESETS, "title");
+  tp.value = "";
 
   const host = $("qItems"); host.innerHTML = "";
-  d.items.forEach((it, i)=>{
+  QUOTE.items.forEach((it, i)=>{
     const box = el("div",{class:"q-item"});
     box.innerHTML =
       '<div class="q-fields">'+
@@ -392,8 +360,7 @@ function renderQuoteEditor(){
           '<div class="preset-wrap">'+
             '<input type="text" data-f="label" value="'+esc(it.label)+'" placeholder="e.g. 30-sec product reel">'+
             '<select class="preset-pick" title="Fill from a preset deliverable" aria-label="Choose a preset deliverable">'+
-              '<option value="">▾</option>'+
-              PRESETS.map((p,pi)=>'<option value="'+pi+'">'+esc(p.label)+'</option>').join("")+
+              presetOptions(PRESETS, "label")+
             '</select>'+
           '</div></div>'+
         '<div class="wide">'+(i===0?'<label>Model</label>':'')+'<select data-f="modelId"></select></div>'+
@@ -407,71 +374,55 @@ function renderQuoteEditor(){
       const p = PRESETS[+e.target.value];
       if(!p) return;
       Object.assign(it, {label:p.label, secs:p.secs, qty:p.qty, labour:p.labour});
-      saveAll(); renderDocs();
+      saveAll(); renderQuote();
     });
     fillModelSelect(box.querySelector('select[data-f="modelId"]'), it.modelId);
     box.querySelectorAll("[data-f]").forEach(inp=>{
       inp.addEventListener("input", ()=>{
         const f = inp.dataset.f;
         it[f] = (f === "label" || f === "modelId") ? inp.value : Math.max(f==="labour"?0:1, parseFloat(inp.value)||0);
-        debounceSave(); renderQuoteDoc(); renderDocBar();
+        debounceSave(); renderQuoteDoc();
         box.querySelector("input[disabled]").value = Math.round(itemAI(it));
-        if(d.mode !== "price") $("qPrice").value = Math.round(docTotals(d).price);
-        else $("qMargin").value = Math.round(docTotals(d).margin);
       });
     });
     box.querySelector(".del-btn").addEventListener("click", ()=>{
-      if(d.items.length <= 1) return;
-      d.items.splice(i,1); saveAll(); renderDocs();
+      if(QUOTE.items.length <= 1) return;
+      QUOTE.items.splice(i,1); saveAll(); renderQuote();
     });
     host.appendChild(box);
   });
 }
+$("qTitlePreset").addEventListener("change", e=>{
+  const p = PROJECT_PRESETS[+e.target.value];
+  if(!p) return;
+  QUOTE.title = p.title;
+  QUOTE.items = structuredClone(p.items);
+  saveAll(); renderQuote();
+});
 $("qAdd").addEventListener("click", ()=>{
-  activeDoc().items.push({label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000});
-  saveAll(); renderDocs();
+  QUOTE.items.push({label:"New deliverable", modelId:calcState.modelId, secs:30, qty:1, labour:5000});
+  saveAll(); renderQuote();
 });
-["qName","qClient","qTitle","qGst","qMargin","qPrice"].forEach(id=>{
+["qClient","qTitle","qMargin","qGst"].forEach(id=>{
   $(id).addEventListener("input", ()=>{
-    const d = activeDoc();
-    d.name = $("qName").value; d.client = $("qClient").value; d.title = $("qTitle").value;
-    d.gst = parseFloat($("qGst").value)||0;
-    // only the edited field writes price/margin — the other is a rounded
-    // display of a precise stored value and must not be read back
-    if(id === "qPrice") d.price = Math.max(0, parseFloat($("qPrice").value)||0);
-    if(id === "qMargin") d.margin = Math.min(95, Math.max(0, parseFloat($("qMargin").value)||0));
-    debounceSave(); renderQuoteDoc(); renderDocBar();
-    const t = docTotals(d);
-    if(id !== "qMargin") $("qMargin").value = Math.round(t.margin);
-    if(id !== "qPrice")  $("qPrice").value  = Math.round(t.price);
-  });
-});
-["qModeMargin","qModePrice"].forEach(id=>{
-  $(id).addEventListener("change", ()=>{
-    const d = activeDoc();
-    const t = docTotals(d);
-    // carry the exact figures across so switching mode never moves the price
-    if($("qModePrice").checked){ d.mode = "price"; d.price = t.price; }
-    else { d.mode = "margin"; d.margin = Math.min(95, Math.max(0, t.margin)); }
-    saveAll(); renderDocs();
+    QUOTE.client = $("qClient").value;
+    QUOTE.title = $("qTitle").value;
+    QUOTE.margin = Math.min(95, Math.max(0, parseFloat($("qMargin").value)||0));
+    QUOTE.gst = parseFloat($("qGst").value)||0;
+    debounceSave(); renderQuoteDoc();
   });
 });
 
 function renderQuoteDoc(){
-  const d = activeDoc();
-  if(!d) return;
-  const t = docTotals(d);
-  const per = perMonth(d);
+  const t = quoteTotals();
   $("qdAgency").textContent = S.agency || "Your Studio";
-  $("qdSub").textContent = d.type === "retainer"
-    ? "AI Video Production — Monthly Retainer" : "AI Video Production — Quotation";
   $("qdDate").textContent = new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
   $("qdRef").textContent = "Ref: HSB-" + new Date().toISOString().slice(2,10).replace(/-/g,"");
-  $("qdClient").innerHTML = (d.client ? "To: <b>"+esc(d.client)+"</b>" : "To: <b>—</b>") +
-    (d.title ? " · "+esc(d.title) : "");
+  $("qdClient").innerHTML = (QUOTE.client ? "To: <b>"+esc(QUOTE.client)+"</b>" : "To: <b>—</b>") +
+    (QUOTE.title ? " · "+esc(QUOTE.title) : "");
   const tb = $("qdTable").querySelector("tbody"); tb.innerHTML = "";
   const costTotal = t.cost || 1;
-  d.items.forEach(it=>{
+  QUOTE.items.forEach(it=>{
     const m = modelById(it.modelId);
     const itemCost = itemAI(it) + (it.labour||0);
     const itemPrice = t.price * (itemCost / costTotal);
@@ -482,32 +433,30 @@ function renderQuoteDoc(){
       '<td class="num">'+inrRound(itemPrice)+'</td>'));
   });
   const lines = [
-    ["Subtotal (ex-GST)"+per, inrRound(t.price)],
-    [d.gst > 0 ? "GST @ "+d.gst+"% (SAC 998386)" : "GST — zero-rated export (LUT)", inrRound(t.gst)],
+    ["Subtotal (ex-GST)", inrRound(t.price)],
+    [QUOTE.gst > 0 ? "GST @ "+QUOTE.gst+"% (SAC 998386)" : "GST — zero-rated export (LUT)", inrRound(t.gst)],
   ];
   $("qdTotals").innerHTML = lines.map(l=>'<div class="qd-line"><span>'+l[0]+'</span><span class="a">'+l[1]+'</span></div>').join("") +
-    '<div class="qd-line grand"><span>Total payable'+per+'</span><span class="a">'+inrRound(t.total)+'</span></div>';
-  $("qdNote").textContent = d.type === "retainer"
-    ? "Billed monthly in advance. Includes 2 revision rounds per deliverable. Minimum 3-month term; 30 days' notice to cancel. "
-    : "Includes 2 revision rounds. Additional re-briefs billed separately. Validity 30 days. ";
-  $("qdGstNote").textContent = d.gst > 0
-    ? "GST "+d.gst+"% under SAC 998386 (video production services)."
+    '<div class="qd-line grand"><span>Total payable</span><span class="a">'+inrRound(t.total)+'</span></div>';
+  $("qdNote").textContent = "Includes 2 revision rounds. Additional re-briefs billed separately. Validity 30 days. ";
+  $("qdGstNote").textContent = QUOTE.gst > 0
+    ? "GST "+QUOTE.gst+"% under SAC 998386 (video production services)."
     : "Zero-rated export of services under LUT.";
-  $("qInternal").innerHTML = "<b>Internal:</b> AI cost "+inr(t.ai)+" + labour "+inr(t.labour)+" = cost "+inr(t.cost)+per+
+  $("qInternal").innerHTML = "<b>Internal:</b> AI cost "+inr(t.ai)+" + labour "+inr(t.labour)+" = cost "+inr(t.cost)+
     " · gross profit "+inr(t.price - t.cost)+" ("+Math.round(t.margin)+"% margin) · not shown when printed.";
 }
-function renderDocs(){ renderDocBar(); renderQuoteEditor(); renderQuoteDoc(); }
+function renderQuote(){ renderQuoteEditor(); renderQuoteDoc(); }
 
 $("qPrint").addEventListener("click", ()=>window.print());
 $("qCopy").addEventListener("click", async ()=>{
-  const d = activeDoc(), t = docTotals(d), per = perMonth(d);
+  const t = quoteTotals();
   const lines = [
-    (S.agency||"Your Studio")+" — "+(d.type === "retainer" ? "Monthly Retainer" : "AI Video Production Quote"),
-    d.client ? "Client: "+d.client : "", d.title ? "Scope: "+d.title : "", "",
-    ...d.items.map(it=>"• "+(it.label||"Deliverable")+" — "+it.qty+" × "+fmtLen(it.secs)+" ("+modelById(it.modelId).name+")"),
-    "", "Subtotal (ex-GST)"+per+": "+inrRound(t.price),
-    d.gst>0 ? "GST @"+d.gst+"%: "+inrRound(t.gst) : "GST: zero-rated (export)",
-    "Total payable"+per+": "+inrRound(t.total),
+    (S.agency||"Your Studio")+" — AI Video Production Quote",
+    QUOTE.client ? "Client: "+QUOTE.client : "", QUOTE.title ? "Scope: "+QUOTE.title : "", "",
+    ...QUOTE.items.map(it=>"• "+(it.label||"Deliverable")+" — "+it.qty+" × "+fmtLen(it.secs)+" ("+modelById(it.modelId).name+")"),
+    "", "Subtotal (ex-GST): "+inrRound(t.price),
+    QUOTE.gst>0 ? "GST @"+QUOTE.gst+"%: "+inrRound(t.gst) : "GST: zero-rated (export)",
+    "Total payable: "+inrRound(t.total),
   ].filter(Boolean);
   try{ await navigator.clipboard.writeText(lines.join("\n")); $("qCopy").textContent = "Copied ✓"; }
   catch(e){ $("qCopy").textContent = "Copy failed"; }
@@ -581,7 +530,7 @@ function renderCmpTable(main, secs, qty, attempts){
 $("mAdd").addEventListener("click", ()=>{ addingModel = true; runCalc(); });
 /* ── boot ─────────────────────────────────────────────────── */
 function renderAll(){
-  renderRibbon(); renderCalc(); renderDocs();
+  renderRibbon(); renderCalc(); renderQuote();
 }
 renderAll();
 if(ratecardUpdated){                           // new researched prices arrived

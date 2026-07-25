@@ -23,7 +23,7 @@
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab on" data-tab="calculator" role="tab" aria-selected="true">Calculator</button>
-    <button class="tab" data-tab="quote" role="tab" aria-selected="false">Quotes &amp; Retainers</button>
+    <button class="tab" data-tab="quote" role="tab" aria-selected="false">Quote</button>
   </nav>
   <div class="top-actions">
     <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
@@ -109,27 +109,25 @@
 
   <!-- ══════════ PROJECT QUOTE ══════════ -->
   <section class="tabpane" id="tab-quote">
-   <div class="doc-bar no-print" id="docBar"></div>
-
    <div class="quote-grid">
     <div class="quote-left">
     <div class="panel no-print">
-      <div class="panel-head">
-        <h2 id="qHeading">Quote details</h2>
-        <button class="btn small ghost" id="qDelete">Delete this</button>
-      </div>
+      <h2>Quote details</h2>
       <div class="qd-fields">
-        <div>
-          <label for="qName">Name <span class="hint-inline">(yours, not shown to client)</span></label>
-          <input type="text" id="qName" placeholder="Diwali campaign">
-        </div>
         <div>
           <label for="qClient">Client name</label>
           <input type="text" id="qClient" placeholder="Acme Foods Pvt Ltd">
         </div>
         <div>
           <label for="qTitle">Project title / what's included</label>
-          <input type="text" id="qTitle" placeholder="Diwali campaign — reel set">
+          <div class="preset-wrap">
+            <input type="text" id="qTitle" placeholder="Type anything, or pick a preset">
+            <select class="preset-pick" id="qTitlePreset" title="Fill from a preset project" aria-label="Choose a preset project"></select>
+          </div>
+        </div>
+        <div>
+          <label for="qMargin">Gross margin %</label>
+          <input type="number" id="qMargin" min="0" max="95" step="1">
         </div>
         <div>
           <label for="qGst">GST</label>
@@ -137,22 +135,6 @@
             <option value="18">18% (domestic)</option>
             <option value="0">0% (export, LUT)</option>
           </select>
-        </div>
-      </div>
-      <div class="price-modes">
-        <label class="radio"><input type="radio" name="qMode" value="margin" id="qModeMargin">
-          <span>Set margin → get price</span></label>
-        <label class="radio"><input type="radio" name="qMode" value="price" id="qModePrice">
-          <span>Set price → see margin</span></label>
-      </div>
-      <div class="row2">
-        <div>
-          <label for="qMargin">Gross margin %</label>
-          <input type="number" id="qMargin" min="0" max="95" step="1">
-        </div>
-        <div>
-          <label for="qPrice">Price ₹ <span class="hint-inline" id="qPriceUnit"></span></label>
-          <input type="number" id="qPrice" min="0" step="1000">
         </div>
       </div>
     </div>
@@ -177,7 +159,7 @@
       <div class="qd-head">
         <div>
           <div class="qd-agency" id="qdAgency">Your Studio</div>
-          <div class="qd-sub" id="qdSub">AI Video Production — Quotation</div>
+          <div class="qd-sub">AI Video Production — Quotation</div>
         </div>
         <div class="qd-meta">
           <div id="qdDate"></div>
