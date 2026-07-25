@@ -379,49 +379,65 @@ $("pAdd").addEventListener("click", ()=>{
 });
 $("pReset").addEventListener("click", ()=>{ PACKS = structuredClone(DEFAULT_PACKS); debounceSave(); renderPacks(); });
 
-/* ── rate card editor ─────────────────────────────────────── */
+/* ── rate card (read-only, with add-model row) ────────────── */
+let addingModel = false;
 function renderModelsTable(){
   const tb = $("mTable").querySelector("tbody"); tb.innerHTML = "";
+
+  if(addingModel){
+    const tr = el("tr",{class:"m-add"});
+    tr.innerHTML =
+      '<td><input type="text" id="naName" placeholder="Model name" aria-label="Model name"></td>'+
+      '<td><input type="text" id="naTier" placeholder="Tier / notes" aria-label="Tier notes"></td>'+
+      '<td class="num"><input type="number" id="naUsd" value="0.05" min="0" step="0.001" aria-label="USD per second"></td>'+
+      '<td class="num" id="naInr">₹'+nf2.format(0.05*S.fx)+'</td>'+
+      '<td><select id="naBasis" aria-label="Price basis">'+
+        '<option value="api">Official API</option>'+
+        '<option value="sub">Subscription equiv.</option>'+
+        '<option value="est" selected>3rd-party / estimate</option>'+
+      '</select></td>'+
+      '<td class="m-add-actions"><button class="btn small" id="naSave">Add</button>'+
+        '<button class="del-btn" id="naCancel" title="Cancel" aria-label="Cancel">✕</button></td>';
+    tb.appendChild(tr);
+    const usd = tr.querySelector("#naUsd");
+    usd.addEventListener("input", ()=>{
+      tr.querySelector("#naInr").textContent = "₹" + nf2.format(Math.max(0, parseFloat(usd.value)||0) * S.fx);
+    });
+    tr.querySelector("#naSave").addEventListener("click", ()=>{
+      const name = tr.querySelector("#naName").value.trim();
+      if(!name) return tr.querySelector("#naName").focus();
+      MODELS.push({
+        id:"custom-"+Math.random().toString(36).slice(2,8),
+        name, tier: tr.querySelector("#naTier").value.trim() || "—",
+        usd: Math.max(0, parseFloat(usd.value)||0),
+        basis: tr.querySelector("#naBasis").value, custom:true
+      });
+      addingModel = false; saveAll(); renderAll();
+    });
+    tr.querySelector("#naCancel").addEventListener("click", ()=>{ addingModel = false; renderModelsTable(); });
+    tr.querySelector("#naName").focus();
+  }
+
   MODELS.forEach((m,i)=>{
+    const t = BASIS[m.basis] || BASIS.est;
     const tr = el("tr");
     tr.innerHTML =
-      '<td><input type="text" data-f="name" value="'+esc(m.name)+'" aria-label="Model name">'+(m.dead?' <span class="tag dead">shutdown Sep ’26</span>':'')+'</td>'+
-      '<td><input type="text" data-f="tier" value="'+esc(m.tier)+'" aria-label="Tier notes"></td>'+
-      '<td class="num"><input type="number" data-f="usd" value="'+m.usd+'" min="0" step="0.001" aria-label="USD per second"></td>'+
+      '<td class="model">'+esc(m.name)+(m.dead?' <span class="tag dead">shutdown Sep ’26</span>':'')+'</td>'+
+      '<td>'+esc(m.tier)+'</td>'+
+      '<td class="num">$'+m.usd.toFixed(3)+'</td>'+
       '<td class="num">₹'+nf2.format(rateInr(m))+'</td>'+
-      '<td><select data-f="basis" aria-label="Price basis">'+
-        '<option value="api"'+(m.basis==="api"?" selected":"")+'>Official API</option>'+
-        '<option value="sub"'+(m.basis==="sub"?" selected":"")+'>Subscription equiv.</option>'+
-        '<option value="est"'+(m.basis==="est"?" selected":"")+'>3rd-party / estimate</option>'+
-      '</select></td>'+
-      '<td><button class="del-btn" title="Remove model" aria-label="Remove model">✕</button></td>';
-    tr.querySelectorAll("[data-f]").forEach(inp=>{
-      inp.addEventListener("input", ()=>{
-        const f = inp.dataset.f;
-        m[f] = f === "usd" ? Math.max(0, parseFloat(inp.value)||0) : inp.value;
-        debounceSave();
-        tr.children[3].textContent = "₹" + nf2.format(rateInr(m));
-        renderCalcSoft();
-      });
-    });
-    tr.querySelector(".del-btn").addEventListener("click", ()=>{
-      if(MODELS.length <= 1) return alert("Keep at least one model.");
-      MODELS.splice(i,1); debounceSave(); renderAll();
-    });
+      '<td><span class="tag '+t[0]+'">'+t[1]+'</span></td>'+
+      '<td>'+(m.custom?'<button class="del-btn" title="Remove model" aria-label="Remove model">✕</button>':'')+'</td>';
+    const del = tr.querySelector(".del-btn");
+    if(del) del.addEventListener("click", ()=>{ MODELS.splice(i,1); saveAll(); renderAll(); });
     tb.appendChild(tr);
   });
 }
 $("mAdd").addEventListener("click", ()=>{
-  MODELS.push({id:"custom-"+Math.random().toString(36).slice(2,8), name:"Custom model", tier:"—", usd:0.05, basis:"est"});
-  debounceSave(); renderAll();
+  addingModel = true;
   document.querySelector('.tab[data-tab="models"]').click();
+  renderModelsTable();
 });
-$("mReset").addEventListener("click", ()=>{
-  if(!confirm("Replace your rate card with the July 2026 research defaults?")) return;
-  MODELS = structuredClone(DEFAULT_MODELS); debounceSave(); renderAll();
-});
-function renderCalcSoft(){ renderRibbon(); runCalc(); renderQuoteDoc(); renderPacks(); }
-
 /* ── boot ─────────────────────────────────────────────────── */
 function renderAll(){
   renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks(); renderModelsTable();

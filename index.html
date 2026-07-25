@@ -201,17 +201,14 @@
   <!-- ══════════ RATE CARD / MODELS ══════════ -->
   <section class="tabpane" id="tab-models">
     <div class="panel-head loose">
-      <h2>Model rate card <span class="hint">— edit anything; stored in your browser</span></h2>
-      <div>
-        <button class="btn small" id="mAdd">+ Add model</button>
-        <button class="btn small ghost" id="mReset">Reset to July 2026 research prices</button>
-      </div>
+      <h2>Model rate card <span class="hint">— researched prices, read-only</span></h2>
+      <button class="btn small" id="mAdd">+ Add model</button>
     </div>
     <div class="tablewrap panel pad0"><table id="mTable">
       <thead><tr><th>Model</th><th>Tier / notes</th><th class="num">USD / sec</th><th class="num">₹ / sec</th><th>Basis</th><th></th></tr></thead>
       <tbody></tbody>
     </table></div>
-    <p class="hint">Defaults were researched 25 Jul 2026 from official API pages (Google, OpenAI, Runway, Luma, Vidu, Kling rate card) and hosted rates (fal.ai, OpenRouter). Basis: <b>API</b> = official API price · <b>Sub</b> = subscription-equivalent · <b>3rd-party</b> = hosted/estimated. Sora models shut down 24 Sep 2026.</p>
+    <p class="hint">Prices researched 25 Jul 2026 from official API pages (Google, OpenAI, Runway, Luma, Vidu, Kling rate card) and hosted rates (fal.ai, OpenRouter). Basis: <b>API</b> = official API price · <b>Sub</b> = subscription-equivalent · <b>3rd-party</b> = hosted/estimated. Sora models shut down 24 Sep 2026. Researched rows are fixed; models you add appear here and can be removed. ₹ figures follow the live exchange rate.</p>
   </section>
 
 </main>

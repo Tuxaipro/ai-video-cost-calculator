@@ -163,10 +163,15 @@ td.model{font-weight:600; white-space:nowrap}
 .tag.est{background:var(--line-soft); color:var(--muted)}
 .tag.dead{background:var(--red-soft); color:var(--red)}
 
-/* rate-card editor */
+/* rate card */
 #mTable input[type=text], #mTable input[type=number], #mTable select{height:34px; padding:0 8px; font-size:.84rem}
 #mTable td{min-width:90px}
 #mTable td:first-child{min-width:190px}
+#mTable td:last-child{min-width:0; width:1%; white-space:nowrap}
+tr.m-add td{background:var(--green-soft)}
+.m-add-actions{white-space:nowrap}
+.m-add-actions .btn{margin-right:4px; vertical-align:middle}
+.m-add-actions .del-btn{vertical-align:middle}
 .del-btn{border:0; background:none; color:var(--muted); cursor:pointer; font-size:.95rem; padding:4px}
 .del-btn:hover{color:var(--red)}
 
