@@ -25,7 +25,6 @@
     <button class="tab on" data-tab="calculator" role="tab" aria-selected="true">Calculator</button>
     <button class="tab" data-tab="quote" role="tab" aria-selected="false">Project Quote</button>
     <button class="tab" data-tab="packages" role="tab" aria-selected="false">Packages</button>
-    <button class="tab" data-tab="models" role="tab" aria-selected="false">Rate Card</button>
   </nav>
   <div class="top-actions">
     <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
@@ -105,12 +104,20 @@
         <div class="panel reveal" style="margin-top:18px">
           <div class="panel-head">
             <h2>Every model at these settings</h2>
-            <span class="hint">cheapest first · click a row to select</span>
+            <div>
+              <span class="hint">cheapest first · click a row to select</span>
+              <button class="btn small" id="mAdd">+ Add model</button>
+            </div>
           </div>
           <div class="tablewrap"><table id="cmpTable">
-            <thead><tr><th>Model</th><th>Basis</th><th class="num">₹ / sec</th><th class="num">Single pass</th><th class="num">With retries</th></tr></thead>
+            <thead><tr>
+              <th>Model</th><th>Tier / notes</th><th>Basis</th>
+              <th class="num">USD / sec</th><th class="num">₹ / sec</th>
+              <th class="num">Cost with retries</th>
+            </tr></thead>
             <tbody></tbody>
           </table></div>
+          <p class="hint" id="mNote"></p>
         </div>
       </div>
     </div>
@@ -199,18 +206,6 @@
   </section>
 
   <!-- ══════════ RATE CARD / MODELS ══════════ -->
-  <section class="tabpane" id="tab-models">
-    <div class="panel-head loose">
-      <h2>Model rate card <span class="hint" id="mVer">— researched prices, read-only</span></h2>
-      <button class="btn small" id="mAdd">+ Add model</button>
-    </div>
-    <div class="tablewrap panel pad0"><table id="mTable">
-      <thead><tr><th>Model</th><th>Tier / notes</th><th class="num">USD / sec</th><th class="num">₹ / sec</th><th>Basis</th><th></th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <p class="hint">Prices researched 25 Jul 2026 from official API pages (Google, OpenAI, Runway, Luma, Vidu, Kling rate card) and hosted rates (fal.ai, OpenRouter). Basis: <b>API</b> = official API price · <b>Sub</b> = subscription-equivalent · <b>3rd-party</b> = hosted/estimated. Sora models shut down 24 Sep 2026. This table is read-only — models you add are tagged “added”. ₹ figures follow the live exchange rate.</p>
-  </section>
-
 </main>
 
 <!-- ══════════ SETTINGS DRAWER ══════════ -->

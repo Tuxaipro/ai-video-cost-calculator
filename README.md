@@ -3,10 +3,11 @@
 Static, dependency-free web app for costing AI video production in INR and quoting clients in India.
 Open `index.html` in a browser, or host the folder on any static host.
 
-- **Calculator** — cost per second, per video and with retries, across every model
+- **Calculator** — cost per second, per video and with retries, plus one table that doubles as the
+  rate card: every model's researched USD price, tier notes, basis and live cost for the job you are
+  pricing. Read-only; “+ Add model” appends your own (tagged “added”).
 - **Project Quote** — line-item quote builder with printable client quotation (GST / SAC 998386)
 - **Packages** — monthly retainers with live margin health
-- **Rate Card** — the researched model prices, read-only, plus models you add (tagged “added”)
 
 All state (settings, added models, quote, packages) is saved in the visitor's browser via
 `localStorage`. There is no backend and no shared data between devices.

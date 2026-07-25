@@ -80,7 +80,8 @@ h2{font-size:1.22rem; font-weight:600; margin-bottom:14px}
 .reveal:nth-child(2){animation-delay:.06s}
 
 /* ── layout ── */
-.grid{display:grid; grid-template-columns:370px 1fr; gap:20px; align-items:start}
+.grid{display:grid; grid-template-columns:370px minmax(0,1fr); gap:20px; align-items:start}
+.grid > *{min-width:0}
 @media (max-width:900px){ .grid{grid-template-columns:1fr} }
 
 .panel{
@@ -172,11 +173,15 @@ td.model{font-weight:600; white-space:nowrap}
 .tag.est{background:var(--line-soft); color:var(--muted)}
 .tag.dead{background:var(--red-soft); color:var(--red)}
 
-/* rate card */
-#mTable input[type=text], #mTable input[type=number], #mTable select{height:34px; padding:0 8px; font-size:.84rem}
-#mTable td{min-width:90px}
-#mTable td:first-child{min-width:190px}
-#mTable td:last-child{min-width:0; width:1%; white-space:nowrap}
+/* model table */
+#cmpTable{min-width:700px; font-size:.83rem}
+#cmpTable th,#cmpTable td{padding:8px 9px}
+#cmpTable input[type=text], #cmpTable input[type=number], #cmpTable select{height:32px; padding:0 7px; font-size:.8rem}
+#cmpTable td.tier{
+  color:var(--muted); font-size:.79rem; max-width:118px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#cmpTable td.model{max-width:172px; overflow:hidden; text-overflow:ellipsis}
 tr.m-add td{background:var(--green-soft)}
 .m-add-actions{white-space:nowrap}
 .m-add-actions .btn{margin-right:4px; vertical-align:middle}

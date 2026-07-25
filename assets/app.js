@@ -242,21 +242,7 @@ function runCalc(){
   $("cModelHint").textContent = main.tier;
   $("rDead").hidden = !(main.dead || (stackOn && draft.dead));
 
-  // comparison
-  const tb = $("cmpTable").querySelector("tbody"); tb.innerHTML = "";
-  [...MODELS].sort((a,b)=>a.usd-b.usd).forEach(m=>{
-    const r = rateInr(m);
-    const tr = el("tr", m===main ? {class:"sel"} : {});
-    const t = BASIS[m.basis] || BASIS.est;
-    tr.innerHTML =
-      '<td class="model">'+esc(m.name)+(m.dead?' <span class="tag dead">Sep ’26</span>':'')+'</td>'+
-      '<td><span class="tag '+t[0]+'">'+t[1]+'</span></td>'+
-      '<td class="num">₹'+nf2.format(r)+'</td>'+
-      '<td class="num">'+inr(r*secs*qty)+'</td>'+
-      '<td class="num">'+inr(r*secs*qty*attempts)+'</td>';
-    tr.addEventListener("click", ()=>{ $("cModel").value = m.id; runCalc(); });
-    tb.appendChild(tr);
-  });
+  renderCmpTable(main, secs, qty, attempts);
   document.querySelectorAll("#cChips .chip").forEach(c=>c.classList.toggle("on", +c.dataset.s === secs));
 }
 document.querySelectorAll("#cChips .chip").forEach(c=>{
@@ -414,26 +400,25 @@ $("pAdd").addEventListener("click", ()=>{
 });
 $("pReset").addEventListener("click", ()=>{ PACKS = structuredClone(DEFAULT_PACKS); debounceSave(); renderPacks(); });
 
-/* ── rate card (read-only, with add-model row) ────────────── */
+/* ── model table: rate card + live costs in one ───────────── */
 let addingModel = false;
-function renderModelsTable(){
-  const custom = MODELS.filter(m=>m.custom).length;
-  $("mVer").textContent = "— researched prices v" + RATECARD_VERSION + ", read-only" +
-    (custom ? " · " + custom + " added by you" : "");
-  const tb = $("mTable").querySelector("tbody"); tb.innerHTML = "";
+function renderCmpTable(main, secs, qty, attempts){
+  const tb = $("cmpTable").querySelector("tbody");
+  if(addingModel && tb.querySelector("tr.m-add")) return;   // don't clobber a half-typed entry
+  tb.innerHTML = "";
 
   if(addingModel){
     const tr = el("tr",{class:"m-add"});
     tr.innerHTML =
       '<td><input type="text" id="naName" placeholder="Model name" aria-label="Model name"></td>'+
       '<td><input type="text" id="naTier" placeholder="Tier / notes" aria-label="Tier notes"></td>'+
-      '<td class="num"><input type="number" id="naUsd" value="0.05" min="0" step="0.001" aria-label="USD per second"></td>'+
-      '<td class="num" id="naInr">₹'+nf2.format(0.05*S.fx)+'</td>'+
       '<td><select id="naBasis" aria-label="Price basis">'+
         '<option value="api">Official API</option>'+
         '<option value="sub">Subscription equiv.</option>'+
         '<option value="est" selected>3rd-party / estimate</option>'+
       '</select></td>'+
+      '<td class="num"><input type="number" id="naUsd" value="0.05" min="0" step="0.001" aria-label="USD per second"></td>'+
+      '<td class="num" id="naInr">₹'+nf2.format(0.05*S.fx)+'</td>'+
       '<td class="m-add-actions"><button class="btn small" id="naSave">Add</button>'+
         '<button class="del-btn" id="naCancel" title="Cancel" aria-label="Cancel">✕</button></td>';
     tb.appendChild(tr);
@@ -452,31 +437,37 @@ function renderModelsTable(){
       });
       addingModel = false; saveAll(); renderAll();
     });
-    tr.querySelector("#naCancel").addEventListener("click", ()=>{ addingModel = false; renderModelsTable(); });
+    tr.querySelector("#naCancel").addEventListener("click", ()=>{ addingModel = false; runCalc(); });
     tr.querySelector("#naName").focus();
   }
 
-  MODELS.forEach(m=>{
+  [...MODELS].sort((a,b)=>a.usd-b.usd).forEach(m=>{
+    const r = rateInr(m);
     const t = BASIS[m.basis] || BASIS.est;
-    const tr = el("tr");
+    const tr = el("tr", m===main ? {class:"sel"} : {});
     tr.innerHTML =
-      '<td class="model">'+esc(m.name)+(m.dead?' <span class="tag dead">shutdown Sep ’26</span>':'')+'</td>'+
-      '<td>'+esc(m.tier)+'</td>'+
+      '<td class="model">'+esc(m.name)+(m.dead?' <span class="tag dead">Sep ’26</span>':'')+
+        (m.custom?' <span class="tag est">added</span>':'')+'</td>'+
+      '<td class="tier">'+esc(m.tier)+'</td>'+
+      '<td><span class="tag '+t[0]+'">'+t[1]+'</span></td>'+
       '<td class="num">$'+m.usd.toFixed(3)+'</td>'+
-      '<td class="num">₹'+nf2.format(rateInr(m))+'</td>'+
-      '<td><span class="tag '+t[0]+'">'+t[1]+'</span>'+(m.custom?' <span class="tag est">added</span>':'')+'</td>'+
-      '<td></td>';
+      '<td class="num">₹'+nf2.format(r)+'</td>'+
+      '<td class="num">'+inr(r*secs*qty*attempts)+'</td>';
+    tr.addEventListener("click", ()=>{ $("cModel").value = m.id; runCalc(); });
     tb.appendChild(tr);
   });
+
+  const custom = MODELS.filter(m=>m.custom).length;
+  $("mNote").innerHTML =
+    "Researched prices <b>v"+RATECARD_VERSION+"</b>, read-only" + (custom ? " · "+custom+" added by you" : "") +
+    " — from official API pages (Google, OpenAI, Runway, Luma, Vidu, Kling rate card) and hosted rates "+
+    "(fal.ai, OpenRouter). Basis: <b>API</b> = official API price · <b>Sub</b> = subscription-equivalent · "+
+    "<b>3rd-party</b> = hosted/estimated. Sora shuts down 24 Sep 2026. ₹ follows the live exchange rate.";
 }
-$("mAdd").addEventListener("click", ()=>{
-  addingModel = true;
-  document.querySelector('.tab[data-tab="models"]').click();
-  renderModelsTable();
-});
+$("mAdd").addEventListener("click", ()=>{ addingModel = true; runCalc(); });
 /* ── boot ─────────────────────────────────────────────────── */
 function renderAll(){
-  renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks(); renderModelsTable();
+  renderRibbon(); renderCalc(); renderQuoteEditor(); renderQuoteDoc(); renderPacks();
 }
 renderAll();
 if(ratecardUpdated){                           // new researched prices arrived
