@@ -303,10 +303,34 @@ tr.m-add td{background:var(--green-soft)}
 .drawer .btn.ghost{margin-top:18px}
 
 .foot{
-  max-width:1480px; margin:0 auto; padding:18px 26px 50px; font-size:.78rem;
+  max-width:1480px; margin:0 auto; padding:22px 26px 50px; font-size:.78rem;
   color:var(--muted); border-top:1px solid var(--line);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:28px 40px;
+  align-items:start;
 }
-.foot a{color:var(--green)}
+.foot a{color:var(--green); text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot p{margin:0}
+.foot-disclaimer{line-height:1.55}
+.foot-brand{display:grid; gap:8px}
+.foot-powered{
+  font-family:"Fraunces",Georgia,serif; font-size:.95rem; font-weight:600;
+  color:var(--ink); letter-spacing:.01em;
+}
+.foot-powered a{font-weight:700}
+.foot-about{line-height:1.55}
+.foot-services,.foot-contact{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px;
+  line-height:1.5;
+}
+.foot-label{
+  font-size:.68rem; font-weight:600; text-transform:uppercase;
+  letter-spacing:.12em; color:var(--ink); margin-right:4px;
+}
+@media (max-width:720px){
+  .foot{grid-template-columns:1fr; gap:18px}
+  .foot-disclaimer{padding-top:16px; border-top:1px solid var(--line-soft)}
+}
 
 /* ── print: only the quote document ── */
 @media print{

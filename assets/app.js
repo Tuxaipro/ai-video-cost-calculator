@@ -566,7 +566,7 @@ function renderCmpTable(main, secs, qty, attempts){
     "(fal.ai, OpenRouter). Basis: <b>API</b> = official API price · <b>Sub</b> = subscription-equivalent · "+
     "<b>3rd-party</b> = hosted/estimated. Sora shuts down 24 Sep 2026. ₹ follows the live exchange rate.";
 }
-$("mAdd").addEventListener("click", ()=>{ addingModel = true; runCalc(); });
+$("mAdd")?.addEventListener("click", ()=>{ addingModel = true; runCalc(); });
 /* ── boot ─────────────────────────────────────────────────── */
 function renderAll(){
   renderRibbon(); renderCalc(); renderQuote();
