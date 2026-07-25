@@ -170,10 +170,14 @@ td.model{font-weight:600; white-space:nowrap}
 .del-btn:hover{color:var(--red)}
 
 /* ── quote ── */
-.qd-fields{display:grid; grid-template-columns:2fr 2fr 1fr 1fr; gap:12px; align-items:end}
+.quote-grid{display:grid; grid-template-columns:minmax(0,1fr) 468px; gap:20px; align-items:start}
+@media (max-width:1080px){ .quote-grid{grid-template-columns:1fr} }
+.quote-right{position:sticky; top:96px}
+@media (max-width:1080px){ .quote-right{position:static} }
+.qd-fields{display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end}
 .qd-fields label{margin-top:0}
-@media (max-width:820px){ .qd-fields{grid-template-columns:1fr 1fr} }
-#qItems{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; margin-bottom:4px}
+@media (max-width:520px){ .qd-fields{grid-template-columns:1fr} }
+#qItems{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; margin-bottom:4px}
 .q-item{
   border:1px solid var(--line-soft); border-radius:9px; padding:12px 14px;
   background:var(--bg);
@@ -187,14 +191,16 @@ td.model{font-weight:600; white-space:nowrap}
   .q-item .row-mid > div:first-child{grid-column:1 / -1}
 }
 
-.quote-doc{padding:28px 30px; max-width:860px; margin:18px auto 0}
+.quote-doc{padding:24px 26px}
 .qd-head{display:flex; justify-content:space-between; gap:16px; border-bottom:2px solid var(--ink); padding-bottom:14px}
-.qd-agency{font-family:"Fraunces",serif; font-size:1.45rem; font-weight:700}
-.qd-sub{font-size:.72rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin-top:3px}
-.qd-meta{text-align:right; font-size:.8rem; color:var(--muted)}
+.qd-agency{font-family:"Fraunces",serif; font-size:1.3rem; font-weight:700; line-height:1.2}
+.qd-sub{font-size:.66rem; text-transform:uppercase; letter-spacing:.11em; color:var(--muted); margin-top:4px}
+.qd-meta{text-align:right; font-size:.76rem; color:var(--muted); white-space:nowrap}
 .qd-client{margin:14px 0 16px; font-size:.92rem}
 .qd-client b{font-weight:700}
 .qd-table{min-width:0}
+.qd-table th,.qd-table td{padding:8px 10px}
+.qd-table th:first-child,.qd-table td:first-child{padding-left:12px}
 .qd-table td{vertical-align:top}
 .qd-table .d-label{font-weight:600}
 .qd-table .d-sub{font-size:.75rem; color:var(--muted); margin-top:2px}
@@ -207,7 +213,7 @@ td.model{font-weight:600; white-space:nowrap}
 }
 .qd-line.grand .a{color:var(--green)}
 .qd-notes{margin-top:20px; font-size:.75rem; color:var(--muted); border-top:1px solid var(--line-soft); padding-top:10px}
-.internal-note{margin-top:12px; max-width:860px; margin-left:auto; margin-right:auto}
+.internal-note{margin-top:12px}
 
 /* ── packages ── */
 .packs{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px}
@@ -245,6 +251,8 @@ td.model{font-weight:600; white-space:nowrap}
   .wrap{padding:0; max-width:none}
   .tabpane{display:none !important}
   #tab-quote{display:block !important}
+  .quote-grid{display:block}
+  .quote-right{position:static}
   .quote-doc{border:none; box-shadow:none; padding:10mm; max-width:none; margin:0}
   body{background:#fff; color:#111}
 }
