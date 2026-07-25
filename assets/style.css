@@ -120,7 +120,6 @@ select:focus,input:focus{outline:2px solid var(--green); outline-offset:1px}
 .switch{display:flex; align-items:center; gap:9px; margin-top:17px; cursor:pointer; user-select:none}
 .switch input{accent-color:var(--green); width:16px; height:16px; cursor:pointer}
 .switch span{font-size:.88rem; font-weight:600}
-.stack-box{border:1px dashed var(--line); border-radius:9px; padding:12px 14px; margin-top:12px; background:var(--bg)}
 
 .btn{
   font:inherit; font-weight:600; font-size:.88rem; padding:9px 16px; border-radius:9px;

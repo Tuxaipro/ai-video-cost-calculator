@@ -193,7 +193,7 @@ function renderRibbon(){
 }
 
 /* ── calculator ───────────────────────────────────────────── */
-const calcState = {modelId:"klingpro", draftId:"seedance15"};
+const calcState = {modelId:"klingpro"};
 function fillModelSelect(sel, chosenId){
   sel.innerHTML = "";
   MODELS.forEach(m=>{
@@ -209,38 +209,29 @@ function calcSecs(){
 }
 function renderCalc(){
   fillModelSelect($("cModel"), calcState.modelId);
-  fillModelSelect($("cDraftModel"), calcState.draftId);
   $("cAttempts").value = S.attempts;
   runCalc();
 }
 function runCalc(){
   const main = modelById($("cModel").value || calcState.modelId);
-  const draft = modelById($("cDraftModel").value || calcState.draftId);
-  calcState.modelId = main.id; calcState.draftId = draft.id;
+  calcState.modelId = main.id;
   const secs = calcSecs();
   const qty = Math.max(1, parseInt($("cQty").value) || 1);
   const attempts = Math.max(1, parseInt($("cAttempts").value) || 1);
   if(attempts !== S.attempts){ S.attempts = attempts; debounceSave(); renderRibbon(); $("qAttemptsNote").textContent = " ("+S.attempts+")"; }
-  const stackOn = $("cStackOn").checked;
-  $("cStackBox").hidden = !stackOn;
-  let draftN = Math.min(Math.max(0, parseInt($("cDraftN").value) || 0), attempts - 1);
-  const finalN = attempts - draftN;
-  $("cFinalN").value = finalN;
 
   const one = rateInr(main) * secs * qty;
-  const retry = (stackOn ? (rateInr(draft)*draftN + rateInr(main)*finalN) : rateInr(main)*attempts) * secs * qty;
+  const retry = one * attempts;
   const perSec = secs > 0 ? retry / (secs*qty) : 0;
 
   $("rOne").textContent = inr(one);
   $("rOneS").textContent = "₹" + nf2.format(rateInr(main)) + "/sec · " + (BASIS[main.basis]||BASIS.est)[1] +
     (qty > 1 ? " · " + qty + " videos" : "");
   $("rRetry").textContent = inr(retry);
-  $("rRetryS").textContent = stackOn
-    ? draftN + "× " + draft.name.replace(/\s*\(.*/,"") + " + " + finalN + "× " + main.name.replace(/\s*\(.*/,"")
-    : attempts + " attempts on " + main.name.replace(/\s*\(.*/,"");
+  $("rRetryS").textContent = attempts + " attempts on " + main.name.replace(/\s*\(.*/,"");
   $("rPerSec").textContent = "₹" + nf2.format(perSec);
   $("cModelHint").textContent = main.tier;
-  $("rDead").hidden = !(main.dead || (stackOn && draft.dead));
+  $("rDead").hidden = !main.dead;
 
   renderCmpTable(main, secs, qty, attempts);
   document.querySelectorAll("#cChips .chip").forEach(c=>c.classList.toggle("on", +c.dataset.s === secs));
@@ -253,7 +244,7 @@ document.querySelectorAll("#cChips .chip").forEach(c=>{
     runCalc();
   });
 });
-["cModel","cDur","cDurUnit","cAttempts","cQty","cStackOn","cDraftModel","cDraftN"].forEach(id=>{
+["cModel","cDur","cDurUnit","cAttempts","cQty"].forEach(id=>{
   $(id).addEventListener("input", runCalc); $(id).addEventListener("change", runCalc);
 });
 
